@@ -1,0 +1,11 @@
+digraph C {
+ graph [rankdir=LR, bgcolor=white, pad=.3, nodesep=.55, ranksep=.85, fontname="DejaVu Sans", labelloc=t,label="Causal complementario | Realimentación y límites"];
+ node [shape=box, style="rounded,filled", fillcolor="#EDF3F8", color="#557799", fontname="DejaVu Sans", fontsize=12];
+ edge [fontname="DejaVu Sans", fontsize=12, arrowsize=.8];
+ S [label="Salud S"]; L [label="Tasa de fallas λ"]; q [label="Flujo de fallas q"]; F [label="Equipos en falla F"]; D [label="Degradación"]; O [label="Operativos O"]; R [label="Reparación"]; Rec [label="Recuperación MP"]; E [label="MP efectivo"]; f [label="Frecuencia MP\n(política)",fillcolor="#FFF2D8"]; C [label="Capacidad taller",fillcolor="#FFF2D8"]; T [label="Tiempo reparación",fillcolor="#FFF2D8"];
+ edge [color="#B64F3F"]; S -> L [label="−"]; L -> q [label="+"]; q -> F [label="+"]; F -> D [label="+ (sobrecarga)"]; D -> S [label="− (R1)"];
+ edge [color="#317B62"]; S -> Rec [label="−"]; Rec -> S [label="+ (B1)"]; f -> E [label="+ // retardo"]; E -> Rec [label="+"];
+ edge [color="#275E9B"]; F -> R [label="+ hasta saturar"]; R -> F [label="− (B2)"]; C -> R [label="+ si limita"]; T -> R [label="− si no satura"];
+ edge [color="#64748B"]; F -> O [label="− (conservación)"]; O -> q [label="+ (B3)"]; S -> D [label="+ (B4)"];
+ legend [shape=note, fillcolor=white,label="R1: reforzador; B1, B2, B3 y B4: balanceadores\nSignos: efecto local, demás variables constantes\n//: retardo de primer orden"];
+}

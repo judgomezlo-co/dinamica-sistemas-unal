@@ -1,0 +1,170 @@
+{
+  "equilibrios": {
+    "Sin MP": {
+      "salud": 0.0,
+      "operativos": 40.0,
+      "en_falla": 60.0,
+      "mp_efectivo": 0,
+      "fallas": 4.0,
+      "reparaciones": 4.0,
+      "residual_salud": 0.0,
+      "residual_equipos": 0.0,
+      "saturado": true,
+      "costo_mensual": 39600.0
+    },
+    "MP baja (cada 12 m)": {
+      "salud": 0.5649218940641787,
+      "operativos": 72.98437881283574,
+      "en_falla": 27.015621187164257,
+      "mp_efectivo": 0.08333333333333333,
+      "fallas": 3.9999999999999996,
+      "reparaciones": 4.0,
+      "residual_salud": 3.469446951953614e-18,
+      "residual_equipos": -4.440892098500626e-16,
+      "saturado": true,
+      "costo_mensual": 20539.21650042691
+    },
+    "MP intermedia (cada 6 m)": {
+      "salud": 0.783384478109691,
+      "operativos": 94.69752007009306,
+      "en_falla": 5.302479929906938,
+      "mp_efectivo": 0.16666666666666666,
+      "fallas": 3.5349866199379587,
+      "reparaciones": 3.5349866199379587,
+      "residual_salud": -6.938893903907228e-18,
+      "residual_equipos": 0.0,
+      "saturado": false,
+      "costo_mensual": 8256.926317290186
+    },
+    "MP intensiva (cada 3 m)": {
+      "salud": 0.8805823801201618,
+      "operativos": 95.7551626851571,
+      "en_falla": 4.244837314842893,
+      "mp_efectivo": 0.3333333333333333,
+      "fallas": 2.829891543228595,
+      "reparaciones": 2.829891543228595,
+      "residual_salud": -1.734723475976807e-17,
+      "residual_equipos": 0.0,
+      "saturado": false,
+      "costo_mensual": 8924.011285217755
+    }
+  },
+  "escenarios": {
+    "Sin MP": {
+      "salud_final": 0.08105046450038665,
+      "disp_final": 46.91053274880282,
+      "disp_media": 71.95700868992428,
+      "inact_media": 28.042991310075674,
+      "costo_mant": 211761.05754017094,
+      "costo_inact": 1005790.715771556,
+      "costo_total": 1217551.773311727,
+      "meses_saturacion": 52.25,
+      "salud_min": 0.08105046450038665,
+      "mes_salud_min": 60.0
+    },
+    "MP baja (cada 12 m)": {
+      "salud_final": 0.6062423651534277,
+      "disp_final": 81.70719465892103,
+      "disp_media": 89.31766904825237,
+      "inact_media": 10.682330951747584,
+      "costo_mant": 264339.0034452384,
+      "costo_inact": 383422.34310451336,
+      "costo_total": 647761.3465497517,
+      "meses_saturacion": 47.75,
+      "salud_min": 0.6062423651534277,
+      "mes_salud_min": 60.0
+    },
+    "MP intermedia (cada 6 m)": {
+      "salud_final": 0.7833708370656054,
+      "disp_final": 94.69734233927024,
+      "disp_media": 94.7457101912113,
+      "inact_media": 5.2542898087887,
+      "costo_mant": 302842.27200731554,
+      "costo_inact": 189147.17793860214,
+      "costo_total": 491989.4499459177,
+      "meses_saturacion": 0.0,
+      "salud_min": 0.779543159616609,
+      "mes_salud_min": 11.25
+    },
+    "MP intensiva (cada 3 m)": {
+      "salud_final": 0.8805819987524287,
+      "disp_final": 95.75515655090517,
+      "disp_media": 95.65385878438788,
+      "inact_media": 4.346141215612084,
+      "costo_mant": 386044.5265318785,
+      "costo_inact": 156476.27842701264,
+      "costo_total": 542520.8049588911,
+      "meses_saturacion": 0.0,
+      "salud_min": 0.8193382043026101,
+      "mes_salud_min": 3.0
+    }
+  },
+  "cambios": {
+    "capacidad_taller=3": {
+      "salud_final": 0.7370704924325274,
+      "disp_final": 77.19417898966903,
+      "disp_media": 85.03608091819338,
+      "inact_media": 14.963919081806669,
+      "costo_mant": 263841.42763714405,
+      "costo_inact": 537524.8016557614,
+      "costo_total": 801366.2292929054,
+      "meses_saturacion": 58.5,
+      "salud_min": 0.7370704924325274,
+      "mes_salud_min": 60.0
+    },
+    "capacidad_taller=5": {
+      "salud_final": 0.7833708370656054,
+      "disp_final": 94.69734233927024,
+      "disp_media": 94.7457101912113,
+      "inact_media": 5.2542898087887,
+      "costo_mant": 302842.27200731554,
+      "costo_inact": 189147.17793860214,
+      "costo_total": 491989.4499459177,
+      "meses_saturacion": 0.0,
+      "salud_min": 0.779543159616609,
+      "mes_salud_min": 11.25
+    },
+    "tiempo_reparacion=3": {
+      "salud_final": 0.7681509126200237,
+      "disp_final": 89.63434967649175,
+      "disp_media": 90.00762047331372,
+      "inact_media": 9.992379526686271,
+      "costo_mant": 287845.8470925518,
+      "costo_inact": 359669.6723411828,
+      "costo_total": 647515.5194337347,
+      "meses_saturacion": 0.0,
+      "salud_min": 0.7681509126200237,
+      "mes_salud_min": 60.0
+    },
+    "costo_inactividad=750": {
+      "salud_final": 0.7833708370656054,
+      "disp_final": 94.69734233927024,
+      "disp_media": 94.7457101912113,
+      "inact_media": 5.2542898087887,
+      "costo_mant": 302842.27200731554,
+      "costo_inact": 236433.97242325262,
+      "costo_total": 539276.2444305682,
+      "meses_saturacion": 0.0,
+      "salud_min": 0.779543159616609,
+      "mes_salud_min": 11.25
+    },
+    "retraso_mp=6": {
+      "salud_final": 0.7831529461230696,
+      "disp_final": 94.69452259272094,
+      "disp_media": 94.64405783921556,
+      "inact_media": 5.355942160784435,
+      "costo_mant": 306394.10458455683,
+      "costo_inact": 192821.48750126534,
+      "costo_total": 499215.59208582214,
+      "meses_saturacion": 0.0,
+      "salud_min": 0.7515661127288915,
+      "mes_salud_min": 11.0
+    }
+  },
+  "convergencia": {
+    "0.5": 491929.31078187627,
+    "0.25": 491989.4499459177,
+    "0.125": 492017.76038265636,
+    "0.0625": 492031.5001429897
+  }
+}

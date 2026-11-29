@@ -7,9 +7,9 @@
 # ///
 """Interfaz gráfica del modelo V3: ajustar valores, simular y ver las gráficas.
 
-Uso:  uv run interfaz_modelo_v3.py
-Usa las ecuaciones y figuras de modelo_v3.py. Los cambios solo viven en la
-ventana: no modifican los valores del documento ni la carpeta figuras/.
+Uso:  uv run interfaz_modelo.py
+Usa las ecuaciones y figuras de modelo.py. Los cambios solo viven en la
+ventana: no modifican los valores del documento ni la carpeta de figuras.
 (only-managed: el Python de Homebrew no siempre incluye tkinter.)
 """
 import math
@@ -21,7 +21,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
-import modelo_v3 as m
+import modelo as m
 
 # (clave, etiqueta, mínimo, máximo, decimales); claves "E3.f" son de un escenario
 # y "ED.1" / "EP.1" son puntos de las tablas

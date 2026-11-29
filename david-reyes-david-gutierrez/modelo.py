@@ -7,9 +7,9 @@
 Euler, dt = 0.25 semanas, horizonte 104 semanas. Reproduce las ecuaciones
 de la sección 4 del documento con los valores de la sección 7.
 
-Uso:  uv run modelo_v3.py [E0 E1 ...] [--no-mostrar]
+Uso:  uv run modelo.py [E0 E1 ...] [--no-mostrar]
 Imprime los escenarios pedidos (todos por defecto), guarda las gráficas en
-figuras/ y las abre en pantalla (salvo con --no-mostrar).
+version_4/figuras/ y las abre en pantalla (salvo con --no-mostrar).
 """
 import argparse
 import math
@@ -145,7 +145,7 @@ COLOR = {"E0": "#666666", "E1": "#257de0", "E2": "#f47230", "E3": "#00b894",
 TRAZO = {"E0": "--", "E1": "-", "E2": "-.", "E3": (0, (6, 2)),
          "E4": "-.", "E5": (0, (1, 1)), "E6": (0, (6, 1, 1, 1, 1, 1))}
 TXT, TXT2, GRID = "#191919", "#666666", "#e7e7e7"
-OUT = Path(__file__).resolve().parent / "figuras"
+OUT = Path(__file__).resolve().parent / "version_4" / "figuras"
 
 
 def serie(rows, campo):

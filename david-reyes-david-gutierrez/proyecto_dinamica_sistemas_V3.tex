@@ -46,7 +46,7 @@
 \begin{document}
 \maketitle
 
-\textbf{Cambios frente a la versión 2.} Los valores iniciales de niveles, parámetros y tablas se ajustaron con datos publicados (búsqueda del 28 de noviembre de 2026) y la sección~\ref{sec:justificacion}, nueva, justifica cada uno. Se actualizaron en consecuencia las tablas de las secciones 2 y 4, los escenarios E0, E2, E4 y E5, la tabla de fuentes (sección~\ref{sec:fuentes}), la validación y los rangos para el Monte Carlo. Se fija además el instante inicial: $t = 0$ corresponde a octubre de 2025, de modo que el primer año simulado se puede contrastar con datos ya observados.
+\textbf{Cambios frente a la versión 2.} Los valores iniciales de niveles, parámetros y tablas se ajustaron con datos publicados (búsqueda del 28 de noviembre de 2026) y la sección~\ref{sec:justificacion}, nueva, justifica cada uno. Se actualizaron en consecuencia las tablas de las secciones 2 y 4, los escenarios E0, E2, E4 y E5, la tabla de fuentes (sección~\ref{sec:fuentes}), la validación y los rangos para el Monte Carlo. La sección~\ref{sec:temas}, también nueva, explica cómo se aplican en el proyecto los temas del curso. Se fija además el instante inicial: $t = 0$ corresponde a octubre de 2025, de modo que el primer año simulado se puede contrastar con datos ya observados.
 
 % ==================================================================
 \section{Planteamiento resumido}
@@ -665,6 +665,140 @@ E6 Política combinada & 17,8; 13,3; 12,5; 12 & 22 & 0 & 0,77\\
 \end{itemize}
 
 % ==================================================================
+\section{Aplicación de los temas del curso}\label{sec:temas}
+% ==================================================================
+
+Esta sección relaciona el proyecto con los temas del curso de Dinámica de Sistemas tal como están organizados en el \href{https://dinamica-sistemas-asi.pages.dev/}{cuaderno constructivista del curso}: diez módulos (de ``Pensar en sistemas'' a ``Sistemas informáticos'') y treinta problemas del cuaderno. Para cada tema se explica \emph{cómo} se usa en el modelo y \emph{por qué} hace falta. La tabla~\ref{tab:temas} resume dónde aparece cada módulo en el documento.
+
+{\small
+\begin{xltabular}{\textwidth}{L{4.2cm}YL{3.4cm}}
+\caption{Módulos del curso y dónde se aplican.}\label{tab:temas}\\
+\toprule
+\textbf{Módulo del curso} & \textbf{Uso en el proyecto} & \textbf{Dónde}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Módulo del curso} & \textbf{Uso en el proyecto} & \textbf{Dónde}\\
+\midrule
+\endhead
+1. Pensar en sistemas & Equipo y agentes de IA como un solo sistema con propósito, frontera y entorno & Secciones 1 y 2.1\\
+2. Comportamiento dinámico & Hipótesis formuladas como patrones en el tiempo; comportamiento de referencia & Secciones 1, 3, 5 y 7.5\\
+3. Niveles, flujos y parámetros & Cinco niveles, seis flujos y parámetros con unidades & Secciones 2.2 a 2.4 y 4\\
+4. Realimentación y causalidad & Diagrama causal con polaridades y cinco bucles, cada enlace con fuente & Sección 3 y tabla de trazabilidad\\
+5. Diagramas de niveles y flujos & Paso del diagrama causal a ecuaciones de stocks y flujos & Sección 4\\
+6. Tanque hidráulico & Conservación: la deuda solo sale por refactorización & Ecuaciones~\eqref{eq:D} y~\eqref{eq:Dint}\\
+7. Equilibrio y transitorio & E0 inicializado en equilibrio; ajuste de primer orden de $K$ y $U$ & Secciones 4 y 7\\
+8. Simulación con Euler & Forma discreta, $\Delta t = 0{,}25$ y prueba de error de integración & Secciones 4, 6.4 y 7.5\\
+9. Modelos isomorfos & Backlog, deuda y comprensión con la misma estructura de acumulación & Secciones 2 y 4\\
+10. Sistemas informáticos & El backlog de tareas como cola de solicitudes con capacidad de resolución & Secciones 2, 4 y 7\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Módulo 1. Pensar en sistemas}
+
+\textbf{Cómo se aplica.} El curso define un sistema como elementos, relaciones, frontera y propósito. En el proyecto el propósito es la pregunta de investigación; los elementos son el equipo, sus agentes de IA, el backlog, la deuda y la confianza; y la frontera es la tabla de la sección 2.1. Lo endógeno es lo que el modelo explica (deuda, confianza, comprensión, revisión, presión). Lo exógeno entra como dato: la capacidad de los modelos $M$, porque el equipo no la controla, y el tamaño y llegada de los proyectos. Lo excluido queda fuera a propósito: rotación de personal, licencias y cambios de requisitos.
+
+\textbf{Por qué.} El curso insiste en que la frontera es una decisión de modelado que debe servir a la pregunta. Aquí la decisión clave fue meter al equipo y a la IA dentro del mismo sistema (objetivo O1): si la IA quedara en el entorno, la confianza y la revisión serían datos fijos y no podrían cerrar los bucles R1 y B1, que son el centro de las hipótesis.
+
+\subsection{Módulo 2. Comportamiento dinámico}
+
+\textbf{Cómo se aplica.} Las hipótesis se escriben como formas de curvas en el tiempo, no como números sueltos. H1 describe un crecimiento seguido de caída (la entrega con IA supera a E0 y luego queda por debajo); $K$ describe una búsqueda de meta hacia $K^{*}$; la deuda describe una acumulación. El comportamiento de referencia viene de series reales: la curva mes a mes de He et al.\ y la adopción observada por Sonar (sección 7).
+
+\textbf{Por qué.} Como dice el curso, el patrón de una gráfica es una pista sobre la estructura que lo produce. Esto se usó en la comprobación de la sección~\ref{sec:comprobacion}: la oscilación de $a(t)$ entre proyectos no correspondía a ningún mecanismo real y llevó a encontrar que la velocidad percibida cae cuando el backlog se vacía. La curva sirvió para revisar la estructura, no solo para describir resultados.
+
+\subsection{Módulo 3. Niveles, flujos y parámetros}
+
+\textbf{Cómo se aplica.} El modelo distingue cinco niveles (tareas, tareas de retrabajo y tres índices entre 0 y 1), flujos en tareas por semana y parámetros con su propia unidad. La productividad $p_0$, en tareas/(persona$\cdot$semana), cumple el mismo papel que los ``incidentes/(hora$\cdot$analista)'' del ejemplo del curso. En la V3 se fijó además que una tarea es un PR fusionado, para que la unidad se pueda medir en repositorios y en los benchmarks de LinearB.
+
+\textbf{Por qué.} Las unidades son una prueba lógica: no se puede sumar un nivel con un flujo sin multiplicar por un tiempo. Por eso la primera prueba de validación es la consistencia dimensional (sección~\ref{sec:validacion}), y por eso el pago de deuda~\eqref{eq:Pago} divide $D$ entre $\Delta t$ antes de compararlo con una tasa.
+
+\subsection{Módulo 4. Realimentación y causalidad}
+
+\textbf{Cómo se aplica.} El diagrama causal (figura~\ref{fig:causal}) marca la polaridad de cada enlace, y la polaridad de cada bucle sale de combinar sus enlaces: R1 (entusiasmo), R2 (trampa de la presión) y R3 (dependencia) son reforzadores; B1 (fricción de la deuda) y B2 (pago de deuda) son compensadores. Cada enlace debe tener un mecanismo y una fuente publicada (objetivo O3).
+
+\textbf{Por qué.} El curso advierte que una correlación no basta para dibujar un enlace causal. Por eso la jerarquía de evidencia de la sección 6 pone primero los ensayos aleatorizados y los estudios causales con repositorios (Cui et al., METR, He et al.) y usa las encuestas, como DORA, solo como orden de magnitud. También por eso la hipótesis dinámica habla de qué bucle domina en cada etapa y no de que el sistema ``siempre crece'' o ``siempre cae''.
+
+\subsection{Módulo 5. Diagramas de niveles y flujos}
+
+\textbf{Cómo se aplica.} La sección 4 traduce el diagrama causal a niveles, flujos, auxiliares y parámetros: $dD/dt = \Gen - \Pago$, $dB/dt = -\Des + \Proy$, y así con cada nivel. Las auxiliares ($a$, $r$, $E_D$, $P$, $I$, $K^{*}$) no llenan ni vacían ningún nivel: solo regulan los flujos. Por ejemplo, el rigor de revisión $r$ no resta deuda directamente; reduce la generación de deuda en~\eqref{eq:Gen}.
+
+\textbf{Por qué.} El diagrama de niveles y flujos obliga a declarar qué se conserva. Sin él, sería fácil escribir que ``más revisión baja la deuda'' como si $r$ restara tareas del nivel, lo que rompería las unidades y la conservación. También responde la pregunta del curso de si una auxiliar puede aumentar directamente un nivel: en el modelo, no.
+
+\subsection{Módulo 6. Tanque hidráulico}
+
+\textbf{Cómo se aplica.} La deuda técnica funciona como el tanque del curso: entra por $\Gen$ y sale solo por $\Pago$, y su volumen es la acumulación neta de ambos flujos~\eqref{eq:Dint}. Al cerrar un proyecto la deuda no se vacía, igual que el agua no desaparece al cambiar de turno. La razón $D/B_0$ hace un papel parecido al del área del tanque: la misma deuda pesa menos sobre un proyecto grande que sobre uno pequeño.
+
+\textbf{Por qué.} La conservación es la que permite probar H2. Si la deuda se reiniciara con cada proyecto, no podría heredarse; como solo sale por refactorización, el proyecto siguiente arranca con toda la deuda no pagada.
+
+\subsection{Módulo 7. Equilibrio y transitorio}
+
+\textbf{Cómo se aplica.} Tres usos:
+\begin{itemize}
+  \item \textbf{Equilibrio inicial.} E0 parte en equilibrio: $\Gen(0) \approx \Pago(0)$ y $P(0) = 1$. El parámetro $\delta_h$ se obtuvo de la condición de equilibrio, igual que $h^{*} = q_e/k$ en el curso. En ese equilibrio el equipo sigue trabajando: desarrolla 8,3 tareas por semana y paga 0,92 tareas de deuda por semana. Equilibrio es tasa neta cero, no inactividad.
+  \item \textbf{Ajuste de primer orden.} $dK/dt = (K^{*} - K)/\tau_K$ tiene la misma forma que la altura que se acerca a $h^{*}$: $K$ cierra la brecha con su meta con una constante de tiempo de 8 semanas.
+  \item \textbf{Equilibrio de la comprensión.} De~\eqref{eq:U}, $U^{*} = \lambda(1-a) / [\lambda(1-a) + \mu a (1-r)]$. Sin IA ($a = 0$), $U^{*} = 1$; con uso intensivo y poca revisión, $U^{*}$ baja. Esto explica por qué E0 mejora sola un poco (sección~\ref{sec:comprobacion}).
+\end{itemize}
+
+\textbf{Por qué.} Inicializar en equilibrio es la forma de saber que cualquier cambio en E1--E6 lo causa la IA o la política, y no un arranque desbalanceado. Y la introducción de la IA en $t = 0$ es, en términos del curso, un escalón que saca al sistema del equilibrio: lo que se estudia es el transitorio.
+
+\subsection{Módulo 8. Simulación con Euler}
+
+\textbf{Cómo se aplica.} La forma discreta de la sección 4 es el método de Euler: se evalúa la tasa neta al inicio del intervalo, se multiplica por $\Delta t$ y se suma al nivel. El script de la comprobación preliminar (\texttt{modelo\_v3.py}) usa exactamente ese esquema con $\Delta t = 0{,}25$ semanas.
+
+\textbf{Por qué.} El curso muestra que un paso menor sigue mejor la curva pero cuesta más cálculos, y que la simulación es una aproximación. Por eso el $\Delta t$ se elige pequeño frente a la constante de tiempo más corta del modelo ($\tau_V = 4$ semanas, $\Delta t/\tau_V = 0{,}06$; con $\tau_K$, cerca de 3\,\% por paso) y se exige la prueba de error de integración: los resultados deben ser iguales con $\Delta t = 0{,}125$.
+
+\subsection{Módulo 9. Modelos isomorfos}
+
+\textbf{Cómo se aplica.} El backlog, la deuda y la comprensión obedecen la misma estructura $dX/dt = F_e - F_s$ que el tanque, el inventario o la cola de tickets. El ajuste de $K$ hacia $K^{*}$ es isomorfo al enfriamiento hacia la temperatura ambiente (problema 5 del cuaderno).
+
+\textbf{Por qué.} La analogía permite trasladar intuiciones: capacidad, equilibrio, constante de tiempo. Pero el curso advierte que no autoriza a copiar parámetros sin interpretarlos, y eso pasó en la V3: la confianza declarada en encuestas (33\,\%) no podía usarse como $K$ porque la adopción subía mientras esa confianza bajaba. Hubo que reinterpretar $K$ como confianza operativa (sección 7.3). Lo mismo vale para los datos de código abierto que se usan para un equipo concreto.
+
+\subsection{Módulo 10. Sistemas informáticos}
+
+\textbf{Cómo se aplica.} El backlog del proyecto es la cola de solicitudes del módulo 10: las llegadas son los pulsos de proyectos nuevos y las resoluciones dependen del número de personas, su productividad y la disponibilidad de trabajo, $\Des = N\,p_0\,(1-f)\,(1 + g\,a\,M)\,E_D$. El nivel no puede ser negativo: en la simulación la tasa se limita a $B/\Delta t$, el equivalente del $\max(0,\cdot)$ del curso. El tamaño de cada proyecto, $B_0 = 216$, sale de igualar demanda y capacidad, la misma pregunta del curso de cuántos analistas equilibran una tasa de llegada.
+
+\textbf{Por qué.} El módulo cierra con la idea de que actividad no equivale a mejora. Es la idea central del proyecto: con IA el equipo produce más líneas y más PR (He et al.), pero si la capacidad efectiva cae por la deuda, el backlog puede crecer igual.
+
+\subsection{Problemas del cuaderno que se aplican}
+
+Además de los módulos, varios de los treinta problemas del cuaderno tratan mecanismos que el modelo usa directamente.
+
+{\small
+\begin{xltabular}{\textwidth}{L{1.2cm}L{4.4cm}Y}
+\caption{Problemas del cuaderno aplicados en el proyecto.}\label{tab:problemas}\\
+\toprule
+\textbf{Problema} & \textbf{Tema} & \textbf{Aplicación en el proyecto}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Problema} & \textbf{Tema} & \textbf{Aplicación en el proyecto}\\
+\midrule
+\endhead
+2 y 3 & Realimentación positiva (crecimiento) y negativa (decaimiento de un backlog) & R1 refuerza el uso de IA; B2 hace decaer la deuda con la refactorización\\
+4 & Equilibrio, brecha y constante de tiempo & $K$ cierra la brecha $K^{*} - K$ con $\tau_K = 8$ semanas\\
+7 & Consistencia de unidades y validez estructural & Prueba de consistencia dimensional y definición de tarea como PR\\
+10 y 27 & Calibración y estimación de parámetros & $\mu$ calibrado con la brecha de Anthropic y $\beta$ con la adopción de Sonar (sección 7)\\
+11 y 12 & Crecimiento logístico y difusión de una tecnología & Curva S de la capacidad del modelo~\eqref{eq:M}, con asíntota $M_\infty = 0{,}9$\\
+13 & Respuesta a un escalón & La IA entra en $t = 0$ como un escalón sobre E0 en equilibrio; E4 cambia la velocidad de $M$\\
+14 & Retardo informacional de primer orden & Velocidad percibida $V$ como promedio móvil de 4 semanas y ajuste retardado de $K$\\
+17 & Stocks persistentes y cambio de régimen & La deuda persiste entre proyectos (H2); E2, E3 y E6 cambian el régimen de pago\\
+23 & Demora de descubrimiento y retrabajo oculto & Base de H1: la IA da avance aparente mientras la deuda, que es retrabajo oculto, se acumula y se percibe tarde por los incidentes $I$\\
+25 & Saturación y no linealidad & Funciones tabla $E_D$ y $E_P$, límites de $K^{*}$ entre 0 y 1 y tope del pago de deuda\\
+26 & Políticas condicionales por umbral & E2: la revisión no puede bajar de 0,7, una política por tramos\\
+28 & Estabilidad numérica de Euler & Elección de $\Delta t$ frente a las constantes de tiempo y prueba con $\Delta t = 0{,}125$\\
+29 & Incertidumbre y robustez paramétrica & Sensibilidad de $\pm 50\,\%$, Monte Carlo con los rangos de la tabla~\ref{tab:rangos} y hallazgo de que la forma de $E_D$ decide H1\\
+\bottomrule
+\end{xltabular}
+}
+
+El problema 23 merece una nota: el retrabajo oculto que avanza sin verse es el mismo mecanismo que Abdel-Hamid y Madnick usaron para modelar proyectos de software, y es el que este proyecto extiende a los agentes de IA.
+
+\subsection{Temas del curso que no se aplican}
+
+No se usan los modelos de segundo orden y oscilación (problemas 21 y 22), los equilibrios múltiples y umbrales de sostenibilidad (problema 20), ni los modelos SIR y depredador-presa (problemas 18 y 19). El modelo es un conjunto de niveles de primer orden acoplados y no tiene un mecanismo de oscilación propio; la oscilación que aparece en $a(t)$ viene de la llegada de proyectos por pulsos, no de una estructura de segundo orden. Si en la calibración aparecen oscilaciones en los datos reales, el problema 22 (inventario y ajuste de producción) sería el punto de partida para revisarlo.
+
+% ==================================================================
 \section*{Referencias base}
 \addcontentsline{toc}{section}{Referencias base}
 % ==================================================================
@@ -686,6 +820,7 @@ E6 Política combinada & 17,8; 13,3; 12,5; 12 & 22 & 0 & 0,77\\
   \item LinearB (2026). \emph{Software Engineering Benchmarks Report} (\href{https://linearb.io/engineering-benchmarks/}{benchmarks}).
   \item CodeRabbit (2025). \emph{State of AI vs Human Code Generation Report} (\href{https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report}{resumen}).
   \item GitClear (2025). \emph{AI Copilot Code Quality} (\href{https://www.i-programmer.info/news/105-artificial-intelligence/17871-gitclear-reveals-ais-negative-impact-on-code-quality.html}{resumen}).
+  \item Curso de Dinámica de Sistemas, Administración de Sistemas Informáticos (2026). \emph{Cuaderno constructivista: 10 módulos y 30 problemas} (\href{https://dinamica-sistemas-asi.pages.dev/}{en línea}).
   \item Schwaber, K. y Sutherland, J. (2020). \emph{The Scrum Guide} (\href{https://scrumguides.org/scrum-guide.html}{en línea}).
 \end{itemize}
 

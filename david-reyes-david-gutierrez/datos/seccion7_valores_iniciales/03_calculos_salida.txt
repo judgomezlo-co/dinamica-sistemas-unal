@@ -1,0 +1,28 @@
+Cálculos de los valores iniciales V3
+========================================
+N          V2=6          V3=6          [DD]  Scrum Guide: equipo de 10 o menos con PO y SM -> 6 desarrolladores
+p0         V2=2          V3=2.0        [DV]  p_obs / E_D(0,1) = 1.54 / 0.77 = 2.00
+f          V2=0.05       V3=0.1        [DV]  Piso de McKinsey (10-20 %); GitClear 2024 <10 % de código movido; E3 usa 0,20
+B0         V2=300        V3=216        [EQ]  N p0 (1-f) E_D(0,1) x 26 = 6x2.00x0.90x0.77x26 = 216.2
+D0         V2=20         V3=22         [DV]  razón de deuda 10 % (límite calificación B) x B0 = 21.6
+E_D        V2=1 -> 0,5   V3=0->1.0; 0.1->0.77; 0.2->0.67; 0.5->0.58; 1.0->0.5 [DV]  Besker 23 %; Stripe 13.5/41.1=0.33 y 17.3/41.1=0.42; piso 0,5 de la V2
+a_max      V2=0.9        V3=0.9        [DD]  Adopción DORA 2025
+a(0)       V2=0.27       V3=0.42       [DD]  Sonar 2026: 42 % del código confirmado
+K(0)       V2=0.3        V3=0.47       [DV]  a(0)/a_max = 0.42/0.9 = 0.467; entre 33 % (SO 2025) y 70 % (DORA 2025); 1-0.48 = 0.52 no siempre verifica
+M(t)       V2=0,5 -> 0,9 V3=0.44 -> 0.61 -> 0.76 [DD/DV]  logística M_inf=0,9; c0=0.0445; k=0.01642/semana
+g          V2=0.8        V3=1.4        [DV]  0,2608 / (0,42 x 0,44) = 1.411; con a=0,9 y M=0.76: multiplicador 1.95 (F04: casi el doble)
+r0         V2=-          V3=0.6        [DD]  Revisiones de pares detectan 60 % de los defectos
+kappa      V2=a calibrar V3=0.3        [SP]  r(0) = 0,6 x 0,9 x (1-0,3x0.47) = 0.464; rango Boehm x cobertura Sonar = 0.29 a 0.60
+U(0)       V2=0.8        V3=0.9        [DV/SP]  cota inferior 0,67 (Anthropic, biblioteca nueva); código mayormente sin IA (6 % en 2023)
+delta_h    V2=0.05       V3=0.21       [EQ]  f/(1-f)/(1-r(0)) = 0.1111/0.536 = 0.207
+delta_IA   V2=0.35       V3=0.64       [DV]  razón 10.83/6.45 = 1.68 ~ 1,7 (cifra publicada); 1,7 x 0.21 / (1-0.44) = 0.637
+eta        V2=a calibrar V3=0.0085     [DV]  I(0)=0,10 / (22 x 0.536) = 0.00848
+tau_K      V2=8          V3=8          [DV]  Ganancia de velocidad se disipa en ~2 meses
+lambda     V2=0.05       V3=0.05       [DV]  1/lambda = 20 semanas (~4,6 meses) de incorporación
+mu         V2=0.04       V3=0.017      [CB]  caída de U en 26 sem. con a=0,9 y r=0,4 = 0.17 -> mu=0.0171; con mu=0,04 la caída sería 0.36
+alpha      V2=a calibrar V3=0.5        [SP]  ganancia 26 % -> K* sube 0,13
+beta       V2=a calibrar V3=0.7        [CB]  a(48) = 0,65 en E1 (ver 04_simulacion/calibracion_beta.csv)
+gamma      V2=a calibrar V3=1.0        [SP]  CFR 10 % -> 20 % baja K* 0,10 (orden de la caída 43 % -> 33 % de SO)
+E_P        V2=1 -> 0,4   V3=P<=1:1; 1,5:0,7; >=2:0,4 [SP]  Kuutila et al.: la mayoría de 88 estudios reporta menos calidad con presión
+r_min E2   V2=0.7        V3=0.7        [DV]  entre 0.6 y 0.81 (revisión por perspectivas)
+vel. M E4  V2=0,9 en 52 sem. V3=x2         [DV]  duplicación del horizonte 196 -> 89-131 días

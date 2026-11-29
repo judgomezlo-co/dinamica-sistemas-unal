@@ -4,7 +4,7 @@
 
 > **Universidad Nacional de Colombia**  
 > **Curso:** Dinámica de Sistemas  
-> **Documento PDF oficial compilado:** [Formulacion_Matematica_Dinamica_Sistemas.pdf](file:///c:/Users/diego/Documents/UNAL-26-2/DINAMICA%20DE%20SISTEMAS/dinamica-sistemas-unal/dinamicaSistemas-MantenimientoPreventivo/formulacionMatematica/Formulacion_Matematica_Dinamica_Sistemas.pdf)
+> **Documento PDF oficial compilado:** [Formulacion_Matematica_Dinamica_Sistemas.pdf](Formulacion_Matematica_Dinamica_Sistemas.pdf)
 
 ---
 

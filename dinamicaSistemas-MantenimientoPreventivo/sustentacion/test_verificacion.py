@@ -41,9 +41,8 @@ class ModeloTest(unittest.TestCase):
             r=simular(iv)
             for k,v in [('salud',r['salud']),('disp',100*r['disponibilidad']),('inact',r['inactividad_pct']),('total',r['costo_total']/1000)]:
                 np.testing.assert_allclose(j[k],v,rtol=1e-12,atol=1e-10)
-            # El motor web original cuenta también el nodo final en sat.
-            # Las trayectorias sí coinciden; se documenta la diferencia de conteo.
-            self.assertAlmostEqual(j['sat'],float((r['reparaciones']>=4-1e-9).sum()*.25))
+            # Contar solo los intervalos integrados, no el nodo final.
+            self.assertAlmostEqual(j['sat'],float((r['reparaciones'][:-1]>=4-1e-9).sum()*.25))
 
 class SustentacionTest(unittest.TestCase):
     def test_equilibrio_fisico(self):

@@ -81,7 +81,7 @@ function simulate(interval, p){
     inact[k] = 100 * y[1] / N;
     total[k] = (y[3] + y[4]) / 1000;
     dispSum += disp[k]; inactSum += inact[k];
-    if (flujos(y, p, frec).saturado) sat += dt;
+    if (k < n - 1 && flujos(y, p, frec).saturado) sat += dt;
     if (k < n - 1) y = paso(y, p, frec, dt);
   }
   return {t, salud, disp, inact, total, sat,

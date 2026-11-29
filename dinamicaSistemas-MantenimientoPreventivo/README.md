@@ -39,7 +39,7 @@ El modelo demuestra cuantitativamente cómo la falta de mantenimiento activa un 
 - **Hipótesis Dinámica:**
   1. La política **"Sin MP"** genera una espiral desestabilizadora: al bajar la salud del parque, la tasa de fallas sube hasta exceder la capacidad del taller ($C_{\text{taller}} = 4$ equipos/mes), desatando un colapso por saturación.
   2. El MP introduce un **bucle estabilizador** que recupera salud, pero con **rendimientos marginales decrecientes** (conforme la salud se acerca al 100%, cada intervención aporta menos confiabilidad adicional).
-  3. En consecuencia, la curva de costo total respecto al intervalo de MP es **estrictamente convexa**, existiendo un intervalo óptimo intermedio (alrededor de 6 meses) que minimiza los costos totales.
+  3. En consecuencia, la curva de costo total respecto al intervalo de MP es presenta un mínimo intermedio dentro de los escenarios e intervalos evaluados; la simulación permite contrastar esta hipótesis.
 
 ---
 
@@ -53,11 +53,11 @@ El sistema está gobernado por tres bucles principales interconectados:
 
 2. **B1 — Efecto del Mantenimiento Preventivo (Balanceador / Estabilizador):**  
    $$\text{Salud } \downarrow \;\longrightarrow\; \text{Brecha } (1 - \text{Salud}) \uparrow \;\longrightarrow\; \text{Recuperación por MP } \uparrow \;\longrightarrow\; \text{Salud } \uparrow$$
-   *Frena el deterioro del hardware con rendimientos decrecientes y un retardo de información de 3 meses.*
+   *Frena el deterioro del hardware con rendimientos decrecientes y un retardo de primer orden con constante de tiempo de 3 meses.*
 
 3. **B2 — Taller de Reparación (Balanceador con Saturación no lineal):**  
    $$\text{Equipos en Falla } \uparrow \;\longrightarrow\; \text{Reparaciones Requeridas } \uparrow \;\longrightarrow\; \text{Equipos en Falla } \downarrow$$
-   *Posee un límite físico estricto de capacidad ($C_{\text{taller}} = 4.0$ equipos/mes). Si la demanda supera dicho tope, B2 se desactiva y el bucle R1 toma el control absoluto del parque.*
+   *Posee un límite físico estricto de capacidad ($C_{\text{taller}} = 4.0$ equipos/mes). Si la demanda supera dicho tope, B2 pierde capacidad incremental, aunque continúa reparando. La acumulación ocurre si las fallas superan las reparaciones.*
 
 ---
 
@@ -98,15 +98,13 @@ Simulación numérica a **60 meses** con paso de integración de Euler $\Delta t
 
 | Escenario de Política | Intervalo MP | Salud Final | Disponibilidad Media | Inactividad Media | Costo Total (60 meses) | Diagnóstico Dinámico |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **1. Sin MP** | 0 m | 0.30 | 56.8 % | 43.2 % | **USD 1,607,000** | **Catastrófico:** Taller saturado 52 meses; inactividad representa el 77% del costo. |
-| **2. MP Baja** | 12 m | 0.48 | 66.1 % | 33.9 % | **USD 1,440,000** | **Insuficiente:** No evita la saturación prolongada del taller (48 meses). |
-| **3. MP Intermedia** | **6 m** | **0.83** | **94.1 %** | **5.9 %** | **USD 445,000** | **ÓPTIMO GLOBAL:** Evita la saturación; **ahorra un 72% de costo** frente a Sin MP. |
-| **4. MP Intensiva** | 3 m | 0.90 | 96.7 % | 3.3 % | **USD 475,000** | **Sobregasto:** Gana apenas 2.6% de disponibilidad pero cuesta USD 30k más. |
+| **1. Sin MP** | 0 m | 0.081 | 71.96 % | 28.04 % | USD 1,217,552 | Taller saturado 52,25 meses. |
+| **2. MP baja (cada 12 m)** | 12 m | 0.606 | 89.32 % | 10.68 % | USD 647,761 | Taller saturado 47,75 meses. |
+| **3. MP intermedia (cada 6 m)** | 6 m | 0.783 | 94.75 % | 5.25 % | USD 491,989 | Menor costo de los cuatro escenarios; sin saturación. |
+| **4. MP intensiva (cada 3 m)** | 3 m | 0.881 | 95.65 % | 4.35 % | USD 542,521 | Mayor disponibilidad media; costo superior. |
 
-### Hallazgo de Asimetría del Riesgo
-- Equivocarse por **exceso de mantenimiento** (cada 3 meses) incrementa el costo total solo un **+10%** respecto al óptimo.
-- Equivocarse por **defecto de mantenimiento** (cada 12 meses) dispara el costo un **+223%** debido al colapso del taller.
-> *En sistemas de mantenimiento con capacidad acotada, equivocarse por exceso de prevención es un orden de magnitud más seguro y económico que equivocarse por defecto.*
+### Interpretación
+Cada 6 meses ahorra 59,6 % frente a Sin MP. Frente a 6 meses, cada 3 meses cuesta 10,3 % más y cada 12 meses 31,7 % más. El barrido de 1 a 24,5 meses (incremento de 0,5) encuentra el mínimo en 6,5 meses (USD 491.856); no prueba un óptimo global. Los datos son supuestos, no evidencia empírica.
 
 ---
 
@@ -124,7 +122,7 @@ dinamicaSistemas-MantenimientoPreventivo/
 │   ├── resultados_trayectorias.png  # Trayectorias comparativas de las 4 políticas
 │   ├── resultados_costos.png        # Composición de costos acumulados por escenario
 │   ├── resultados_sensibilidad.png  # Diagrama de tornado de parámetros críticos
-│   └── resultados_intervalo_optimo.png # Curva de convexidad y barrido óptimo
+│   └── resultados_intervalo_optimo.png # Barrido discreto de intervalos
 │
 ├── formulacionMatematica/           # Paquete formal de deducción matemática y balances
 │   ├── Formulacion_Matematica_Dinamica_Sistemas.pdf  # PDF formal con balances y matrices
@@ -164,7 +162,7 @@ dinamicaSistemas-MantenimientoPreventivo/
 ### 1. Entorno de Simulación en Python
 Asegúrate de contar con Python 3.10 o superior y las dependencias requeridas:
 ```bash
-pip install numpy matplotlib reportlab pillow pypdf
+pip install -r requirements.txt
 ```
 
 Para correr las simulaciones, actualizar análisis y recompilar todos los documentos:
@@ -191,7 +189,7 @@ No requiere instalación de servidores ni paquetes de Node.js:
 3. Utiliza los controles deslizantes para modificar parámetros en tiempo real, visualizar la simulación paso a paso o solicitar diagnósticos contextuales mediante la integración LLM.
 
 ### 3. Modelo Vensim
-Abre el archivo `documento.mdl` directamente en **Vensim PLE / DSS** para inspeccionar la formulación visual, ejecutar simulaciones con la herramienta `SyntheSim` o exportar conjuntos de datos `.vdfx`.
+Abre el archivo `documento.mdl` directamente en **Vensim PLE / DSS** para inspeccionar las ecuaciones (el archivo no incluye un esquema gráfico editable), ejecutar simulaciones con la herramienta `SyntheSim` o exportar conjuntos de datos `.vdfx`.
 
 ---
 
@@ -211,7 +209,7 @@ Este trabajo fue desarrollado para la asignatura de **Dinámica de Sistemas** en
 En estricto cumplimiento de los lineamientos del **IEEE** (*IEEE Author Guidelines for Artificial Intelligence (AI)-Generated Text*), los autores declaran formalmente el uso asistido de herramientas de Inteligencia Artificial Generativa:
 
 - **Claude (Anthropic):** Utilizado en la conceptualización de diagramas causales de realimentación, estructuración del modelo en Vensim (`documento.mdl`) y apoyo en la arquitectura modular del simulador web.
-- **Gemini (Google DeepMind):** Utilizado en la formulación analítica de ecuaciones de balance, verificación de consistencia dimensional, cálculo formal del criterio de estabilidad numérica de Euler ($\Delta t \le \tau_{\min}/2$) y desarrollo de scripts de análisis y reportes en Python con ReportLab.
+- **Gemini (Google DeepMind):** Utilizado en la formulación analítica de ecuaciones de balance, verificación de consistencia dimensional, selección heurística del paso de Euler ($\Delta t \le \tau_{\min}/2$) y desarrollo de scripts de análisis y reportes en Python con ReportLab.
 
 Los autores revisaron, validaron y asumen plena responsabilidad por el contenido, resultados y conclusiones presentadas en este trabajo.
 
@@ -236,3 +234,11 @@ Formato estándar **IEEE**:
 
 [7] IEEE, "IEEE Author Guidelines for Artificial Intelligence (AI)-Generated Text," IEEE Author Center, 2023. [Online]. Available: https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-generated-text/
 ```
+
+## Validación reproducible
+
+Ejecutar `python -B -m unittest discover -s sustentacion -p 'test_*.py' -v` desde la raíz del proyecto. Véase [Sustentación y verificación](sustentacion/README.md) para instrucciones, [demostraciones, frontera y unidades](sustentacion/DEMOSTRACIONES.md) y [guía de exposición](sustentacion/GUIA_SUSTENTACION.md).
+
+Los diagramas originales ilustran los mecanismos principales. Para comprobar todas las dependencias de las ecuaciones, consultar el [Forrester completo](sustentacion/forrester_complementario.png) y el [causal ampliado](sustentacion/causal_complementario.png), también disponibles como archivos DOT editables.
+
+Se utilizó además ChatGPT para apoyar las deducciones y las pruebas reproducibles. El grupo debe contrastarlas con el modelo y poder defenderlas. Vensim no se ejecutó en esta revisión; Python y el motor JavaScript son las implementaciones verificadas.

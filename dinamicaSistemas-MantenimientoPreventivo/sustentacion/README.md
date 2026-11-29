@@ -1,12 +1,11 @@
 # Complemento de verificación y sustentación
 
-Aporte al proyecto de mantenimiento preventivo y correctivo — Dinámica de Sistemas, UNAL. Esta carpeta complementa el modelo original sin sustituir sus archivos, parámetros ni ecuaciones. El motor de Python es la fuente de los resultados numéricos aquí presentados (Euler, 60 meses, paso 0,25 meses).
+Aporte al proyecto de mantenimiento preventivo y correctivo — Dinámica de Sistemas, UNAL. Esta carpeta complementa el modelo original; la documentación principal y el conteo web de saturación se han sincronizado sin cambiar las ecuaciones ni los parámetros. El motor de Python es la fuente de los resultados numéricos aquí presentados (Euler, 60 meses, paso 0,25 meses).
 
 ## Contenido y uso
 
 - [Fundamentación y demostraciones](DEMOSTRACIONES.md): frontera, unidades, supuestos, cálculos y análisis de resultados (G1–G5).
 - [Guía de sustentación](GUIA_SUSTENTACION.md): exposición de 19 minutos y preguntas I1–I3.
-- [Aclaraciones de consistencia](ACLARACIONES.md): discrepancias observadas en la documentación original y conteo web de saturación. Usar las cifras reproducidas en este complemento durante la exposición.
 - [Forrester complementario](forrester_complementario.png) y [causal complementario](causal_complementario.png): versiones de apoyo; los diagramas originales se conservan. Sus archivos DOT permiten editarlos con Graphviz.
 - `verificacion.py`: reutiliza el motor existente, calcula equilibrio físico y genera resultados reproducibles.
 - `verificacion_sustentacion.json`: resultados obtenidos al ejecutar el script.
@@ -15,8 +14,8 @@ Aporte al proyecto de mantenimiento preventivo y correctivo — Dinámica de Sis
 ## Ejecutar desde la carpeta del proyecto
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv ~/.venvs/dinamica-sistemas
+source ~/.venvs/dinamica-sistemas/bin/activate
 python -m pip install -r sustentacion/requirements.txt
 python sustentacion/verificacion.py
 python -m unittest discover -s sustentacion -p 'test_*.py' -v
@@ -33,7 +32,7 @@ python sustentacion/verificacion.py --intervalo 6 --parametro costo_inactividad 
 python sustentacion/verificacion.py --intervalo 6 --parametro retraso_mp --valor 6
 ```
 
-Para mostrar el simulador original, desde la raíz del proyecto:
+Para mostrar el simulador, desde la raíz del proyecto:
 
 ```bash
 python -m http.server 8000 --directory simulador-mantenimiento/simulador-mantenimiento

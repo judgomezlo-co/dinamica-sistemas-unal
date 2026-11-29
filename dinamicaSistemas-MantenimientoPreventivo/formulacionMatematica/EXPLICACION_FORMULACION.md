@@ -3,7 +3,7 @@
 
 > **Universidad Nacional de Colombia**  
 > **Curso:** Dinámica de Sistemas  
-> **Documento PDF oficial compilado:** [Explicacion_Detallada_Formulacion_Matematica.pdf](file:///c:/Users/diego/Documents/UNAL-26-2/DINAMICA%20DE%20SISTEMAS/dinamica-sistemas-unal/dinamicaSistemas-MantenimientoPreventivo/formulacionMatematica/Explicacion_Detallada_Formulacion_Matematica.pdf)
+> **Documento PDF oficial compilado:** [Explicacion_Detallada_Formulacion_Matematica.pdf](Explicacion_Detallada_Formulacion_Matematica.pdf)
 
 ---
 
@@ -56,7 +56,7 @@ Solo los equipos *operativos* pueden fallar (población en riesgo). La tasa de f
 ### 3.2. Flujo de Reparación: $R = \min\left( \frac{F}{1.5}, \; 4.0 \right)$
 La ecuación no lineal más crítica:
 - Si $F < 6$ equipos, el taller opera holgado y atiende las reparaciones al ritmo $F/1.5$.
-- Si $F \ge 6$ equipos, el taller alcanza su **tope de 4 equipos/mes**. El exceso de fallas se acumula en una cola sin salida.
+- Si $F \ge 6$ equipos, el taller alcanza su **tope de 4 equipos/mes**. El exceso de fallas se acumula en una cola que crece si las fallas superan las reparaciones.
 
 ### 3.3. Degradación: $\text{Deg} = S \cdot 0.025 \cdot \left[ 1 + 2 \cdot \frac{F}{100} \right]$
 El desgaste combina envejecimiento basal (2.5% mensual) y **sobrecarga operativa**: si 30 equipos están averiados, los 70 restantes trabajan más horas y más forzados, sufriendo un 60% más de desgaste.
@@ -85,30 +85,21 @@ Modela la **Ley de Rendimientos Decrecientes**:
 
 3. **B2 (Balanceador con Saturación - Trampa del Taller):**  
    Más equipos en falla $\rightarrow$ Más reparaciones necesarias $\rightarrow$ Menos equipos en falla.  
-   *Cuando las fallas superan 4 eq/mes, B2 se desactiva por saturación y R1 toma el control.*
+   *Cuando F alcanza 6 equipos, B2 pierde capacidad incremental por saturación, pero sigue reparando. Si las fallas superan las reparaciones, F aumenta.*
 
 ---
 
 ## 5. Estabilidad Numérica y Paso de Integración ($\Delta t = 0.25$ meses)
 
-Para el método explícito de Euler, el criterio de estabilidad matemática exige:
-$$\Delta t \le \frac{\tau_{\min}}{2}$$
-Dado que $T_{\text{rep}} = 1.5$ meses y $\tau_{\text{mp}} = 3.0$ meses, la constante de tiempo más rápida es $\tau_{\min} = 1.5$ meses. El límite crítico es:
-$$\Delta t \le \frac{1.5}{2} = 0.75 \text{ meses}$$
-Al seleccionar $\Delta t = 0.25$ meses ($1$ semana), se cumple holgadamente $\Delta t \le \frac{\tau_{\min}}{6}$, garantizando una **solución numérica incondicionalmente estable, sin oscilaciones espurias** y con coincidencia frente a Runge-Kutta 4.
+Para Euler explícito, un paso pequeño respecto a las escalas temporales es una heurística, no una garantía universal. Para el sistema lineal escalar y' = -y/tau, la estabilidad exige 0 < dt < 2 tau. El modelo completo es no lineal. Se comprueba convergencia al reducir el paso: para MP cada 6 meses, el costo es USD 491.989,45 con dt=0,25 y USD 492.031,50 con dt=0,0625 (diferencia relativa 0,009 %).
 
----
+## 6. Comparación de políticas
 
-## 6. Comparación de Políticas y Asimetría del Riesgo
+| Política | Salud final | Disponibilidad media | Costo total USD |
+|---|---:|---:|---:|
+| Sin MP | 0.081 | 71.96 % | 1,217,552 |
+| MP baja (cada 12 m) | 0.606 | 89.32 % | 647,761 |
+| MP intermedia (cada 6 m) | 0.783 | 94.75 % | 491,989 |
+| MP intensiva (cada 3 m) | 0.881 | 95.65 % | 542,521 |
 
-| Política | Intervalo | Salud Final | Disp. Media | Costo Total (60m) | Diagnóstico |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Sin MP** | 0 m | 0.30 | 56.8 % | USD 1,607 k | **Colapso:** Taller saturado 52 meses; inactividad = 77% del costo. |
-| **MP Baja** | 12 m | 0.48 | 66.1 % | USD 1,440 k | **Insuficiente:** Taller saturado 48 meses; costo sigue muy alto. |
-| **MP Intermedia** | 6 m | 0.83 | 94.1 % | **USD 445 k** | **ÓPTIMO GLOBAL:** El taller nunca satura; ahorra 72% frente a Sin MP. |
-| **MP Intensiva** | 3 m | 0.90 | 96.7 % | USD 475 k | **Sobregasto:** Gana solo 2.6% de disponibilidad pero cuesta USD 30 k más. |
-
-### La Regla de Oro de la Asimetría del Riesgo:
-- Equivocarse por exceso de mantenimiento (cada 3 meses en lugar de 6) incrementa el costo apenas un **+10%**.
-- Equivocarse por defecto de mantenimiento (relajar el intervalo a 12 meses) incrementa el costo un **+223%**.
-> **Conclusión:** En sistemas con restricciones de capacidad y bucles de sobrecarga, *el exceso de mantenimiento preventivo es un orden de magnitud más seguro y económico que el defecto*.
+La política semestral es la mejor de las cuatro por costo; ahorra 59,6 % frente a Sin MP. Cada 3 meses cuesta 10,3 % más y cada 12 meses 31,7 % más que cada 6 meses. El mínimo del barrido discreto es 6,5 meses. Son resultados de un modelo con parámetros supuestos, no una garantía para un parque real.

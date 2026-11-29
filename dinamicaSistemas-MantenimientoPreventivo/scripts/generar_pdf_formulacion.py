@@ -565,7 +565,7 @@ def construir_pdf():
     story.append(PageBreak())
     story.append(Paragraph("5. Diagramas Estructurales de Dinámica de Sistemas", STYLE_H1))
     story.append(Paragraph(
-        "La correspondencia gráfica formal entre las ecuaciones de balance, flujos y auxiliares se plasma en los diagramas de Forrester y Causal:",
+        "Los diagramas originales resumen los mecanismos principales. Los diagramas ampliados en sustentacion/forrester_complementario.png y sustentacion/causal_complementario.png muestran las dependencias adicionales y el nivel interno del retardo:",
         STYLE_BODY
     ))
 
@@ -705,7 +705,7 @@ def construir_pdf():
         [Paragraph("Costo inactividad por equipo", STYLE_CELL), Paragraph("U<sub>inact</sub>", STYLE_CELL_CODE), Paragraph("600.0", STYLE_CELL), Paragraph("USD / (eq &middot; mes)", STYLE_CELL),
          Paragraph("Pérdida por parada o costo de alquiler de equipo contingente.", STYLE_CELL)],
         [Paragraph("Paso de integración", STYLE_CELL), Paragraph("&Delta;t", STYLE_CELL_CODE), Paragraph("0.25", STYLE_CELL), Paragraph("meses", STYLE_CELL),
-         Paragraph("Discretización numérica (1 semana); asegura estabilidad &Delta;t &le; &tau;/4.", STYLE_CELL)],
+         Paragraph("Discretización numérica (1 semana); paso evaluado mediante refinamiento numérico.", STYLE_CELL)],
         [Paragraph("Horizonte de simulación", STYLE_CELL), Paragraph("T<sub>final</sub>", STYLE_CELL_CODE), Paragraph("60.0", STYLE_CELL), Paragraph("meses", STYLE_CELL),
          Paragraph("Ventana de planificación estratégica a 5 años.", STYLE_CELL)]
     ]
@@ -760,7 +760,7 @@ def construir_pdf():
         "<b>Algoritmo de Integración de Euler Explícito:</b><br/>"
         "Avanza el estado del sistema en pasos discretos de tiempo <i>k = 0, 1, ..., N<sub>steps</sub></i> con <i>t<sub>k</sub> = k &middot; &Delta;t</i>:<br/>"
         "&nbsp;&nbsp;&bull; <b>y</b><sub>k+1</sub> = <b>y</b><sub>k</sub> + &Delta;t &middot; <b>f</b>(<b>y</b><sub>k</sub>, <b>p</b>)<br/>"
-        "Este esquema garantiza equivalencia exacta entre la simulación de Vensim (.mdl), el script de Python (NumPy) y el simulador interactivo en JavaScript.",
+        "Python y JavaScript usan estas ecuaciones con Euler; la equivalencia con Vensim debe comprobarse ejecutando el modelo.",
         STYLE_BODY
     ))
     story.append(Spacer(1, 6))
@@ -768,10 +768,10 @@ def construir_pdf():
     concl_data = [
         Paragraph("<b>Conclusión Teórica del Balance Dinámico:</b>", STYLE_CELL_BOLD),
         Paragraph(
-            "La formulación matemática demuestra por qué la política 'Sin MP' es estructuralmente inestable y conduce a un colapso "
-            "operativo: al degradarse la salud <i>S</i>, la tasa de fallas <i>&lambda;(S)</i> excede la capacidad límite del taller "
+            "La simulación muestra que la política 'Sin MP' conduce a un deterioro "
+            "operativo: al degradarse la salud <i>S</i>, el flujo de fallas <i>O(t) &middot; &lambda;(S)</i> excede la capacidad límite del taller "
             "(<i>C<sub>taller</sub> = 4</i>), activando el bucle reforzador R1 de bola de nieve. Por el contrario, un mantenimiento preventivo "
-            "intermedio (cada 6 meses) sostiene la tasa de fallas por debajo del umbral crítico de congestión, minimizando el costo "
+            "intermedio (cada 6 meses) sostiene el flujo de fallas por debajo del umbral crítico de congestión, reduciendo el costo entre los cuatro escenarios "
             "total acumulado mediante el equilibrio de los balances de estado.",
             STYLE_BODY
         )

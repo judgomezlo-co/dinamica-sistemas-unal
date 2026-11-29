@@ -134,7 +134,7 @@ story.append(tabla([
     ["Flujo", "Recuperación por MP", "Salud recuperada = (1 - salud) x efectividad x MP efectivo."],
     ["Flujo", "Costo MP / Costo MC / Costo inactividad", "Gastos por mes que alimentan los niveles de costo."],
     ["Auxiliar", "Tasa de fallas", "Tasa base x (1 + sensibilidad x (1 - salud))."],
-    ["Auxiliar", "MP efectivo", "Frecuencia de MP con retraso de primer orden (DELAY1)."],
+    ["Nivel interno", "MP efectivo", "Frecuencia de MP con retraso de primer orden (DELAY1)."],
     ["Parámetro", "Intervalo MP (escenario)", "0, 12, 6 o 3 meses entre intervenciones por equipo."],
 ], [0.8 * inch, 2.2 * inch, 3.9 * inch]))
 story.append(Spacer(1, 8))
@@ -148,14 +148,14 @@ story.append(P("<b>B1 - Efecto del MP (estabilizador).</b> El MP recupera una fr
                "mayor salud, menor recuperación adicional. Por eso la salud tiende a un equilibrio y cada intervención "
                "extra rinde menos (rendimientos decrecientes)."))
 story.append(P("<b>B2 - Reparación (estabilizador con tope).</b> Más equipos en falla generan más reparaciones, pero el "
-               "taller tiene capacidad máxima. Si las fallas superan esa capacidad, B2 se satura y R1 toma el control."))
+               "taller tiene capacidad máxima. Al saturarse, B2 pierde capacidad incremental; la cola crece si las fallas superan las reparaciones."))
 story.append(P("<b>Retraso.</b> El MP actúa sobre la salud a través de un retraso de primer orden (3 meses en el caso base): "
-               "al introducir la política, la salud sigue cayendo un tiempo antes de que el efecto aparezca."))
+               "al introducir la política, el efecto aumenta gradualmente y la salud puede caer al comienzo."))
 
 # ---------------------------------------------------------------- 3. Formulación
 story.append(P("3. Formulación del modelo", H1))
 story.append(img("diagrama_forrester.png", 6.9 * inch))
-story.append(P("Figura 2. Diagrama de Forrester (niveles, flujos, auxiliares y parámetros).", CAP))
+story.append(P("Figura 2. Diagrama de Forrester resumido. Consultar sustentacion/forrester_complementario.png para las dependencias completas.", CAP))
 story.append(P("3.1 Ecuaciones", H2))
 eqs = [
     "d(Operativos)/dt   = Reparacion - Fallas              ; Operativos(0) = 100 - 4",
@@ -216,7 +216,7 @@ story.append(P(f"<b>MP baja (cada 12 meses)</b> frena la caída pero no la evita
                f"{baja['salud_final']:.2f}, el taller sigue saturado cerca de 48 meses y la inactividad media es "
                f"{baja['inact_media']:.0f} %. Reduce el costo total a USD {k(baja['costo_total'])}."))
 story.append(P(f"<b>MP intermedia (cada 6 meses)</b> es el punto de quiebre: la salud se sostiene en {inter['salud_final']:.2f}, "
-               "las fallas quedan por debajo de la capacidad del taller (nunca se satura) y R1 deja de operar. Tiene el "
+               "las fallas quedan por debajo de la capacidad del taller (nunca se satura) y R1 pierde fuerza. Tiene el "
                f"costo total más bajo, USD {k(inter['costo_total'])}, un {100 * ahorro / sin['costo_total']:.0f} % menos que sin MP."))
 story.append(P(f"<b>MP intensiva (cada 3 meses)</b> logra la mejor disponibilidad ({inten['disp_media']:.1f} %), pero el "
                f"gasto preventivo sube lo suficiente para que el costo total (USD {k(inten['costo_total'])}) supere al del "

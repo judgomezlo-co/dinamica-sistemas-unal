@@ -207,17 +207,17 @@ Capacidad del taller= 4
 	|
 
 Costo unitario MP= 120
-	~	USD
+	~	USD/equipos
 	~	Costo de una intervención preventiva (supuesto).
 	|
 
 Costo unitario MC= 900
-	~	USD
+	~	USD/equipos
 	~	Costo de una reparación correctiva (supuesto).
 	|
 
 Costo inactividad por equipo mes= 600
-	~	USD
+	~	USD/(equipos*Month)
 	~	Pérdida por cada equipo fuera de servicio durante un mes (supuesto).
 	|
 

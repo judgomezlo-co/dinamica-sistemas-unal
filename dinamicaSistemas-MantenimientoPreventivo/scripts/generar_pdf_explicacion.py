@@ -417,7 +417,7 @@ def construir_pdf():
 
     story.append(callout_box(
         "Bucle Reforzador R1: El Círculo Vicioso de Falla ('Bola de Nieve')",
-        "Menos Salud &rarr; (+) Tasa de Fallas &rarr; (+) Equipos en Falla &rarr; (+) Sobrecarga en Operativos &rarr; (+) Degradación &rarr; (-) Salud.<br/>"
+        "Salud &rarr; (-) Tasa de Fallas &rarr; (+) Equipos en Falla &rarr; (+) Sobrecarga en Operativos &rarr; (+) Degradación &rarr; (-) Salud.<br/>"
         "R1 es un bucle positivo (reforzador o desestabilizador). Si el sistema pierde salud, este bucle amplifica la perturbación "
         "generando una espiral destructiva de fallas acumuladas. Es la causa directa del colapso observado en la política 'Sin MP'.",
         color_border=C_ACCENT, bg_color=colors.HexColor("#fff5f5")
@@ -426,7 +426,7 @@ def construir_pdf():
 
     story.append(callout_box(
         "Bucle Balanceador B1: El Mecanismo de Control Preventivo",
-        "Menos Salud &rarr; (+) Brecha de Salud (1 - S) &rarr; (+) Recuperación por MP &rarr; (+) Salud.<br/>"
+        "Salud &rarr; (-) Brecha de Salud (1 - S) &rarr; (+) Recuperación por MP &rarr; (+) Salud.<br/>"
         "B1 es un bucle negativo (balanceador o estabilizador). Funciona como un termostato: a medida que la salud cae, la eficacia "
         "relativa de cada intervención preventiva aumenta, frenando la degradación y estabilizando el sistema en un punto de equilibrio.",
         color_border=C_SECONDARY, bg_color=colors.HexColor("#f0fdf4")
@@ -437,8 +437,8 @@ def construir_pdf():
         "Bucle Balanceador B2 con Saturación: La Trampa de Capacidad del Taller",
         "Más Equipos en Falla &rarr; (+) Reparaciones Requeridas &rarr; (-) Equipos en Falla.<br/>"
         "B2 intenta estabilizar la flota enviando equipos al taller. Sin embargo, cuando la cola de fallas satura la capacidad "
-        "máxima (C_taller = 4), <b>el bucle B2 se desactiva funcionalmente</b> porque la válvula de reparación ya no puede crecer más. "
-        "Al quedar B2 neutralizado, el bucle destructivo R1 toma el control absoluto del sistema.",
+        "máxima (C_taller = 4), B2 pierde capacidad incremental porque el flujo de reparación ya no puede crecer más. "
+        "El taller sigue reparando; los equipos en falla aumentan si las nuevas fallas superan las reparaciones.",
         color_border=C_WARM, bg_color=colors.HexColor("#fffbeb")
     ))
     story.append(Spacer(1, 8))
@@ -459,7 +459,7 @@ def construir_pdf():
         "del stock dividida por el tiempo: <i>[Stock] / [Tiempo]</i>. Por ejemplo:<br/>"
         "&bull; <i>dO/dt [equipos / mes] = R [equipos / mes] - F_flujo [equipos &middot; (1/mes) = equipos / mes]</i>. Correcto.<br/>"
         "&bull; <i>d(MP_e)/dt [ (1/mes) / mes = 1/mes<sup>2</sup> ] = (f_mp [1/mes] - MP_e [1/mes]) / &tau; [mes] = 1/mes<sup>2</sup></i>. Correcto.<br/>"
-        "Esta verificación descarta errores lógicos estructurales en la formulación.",
+        "Esta verificación comprueba las unidades, pero no garantiza por sí sola la validez estructural.",
         STYLE_BODY
     ))
 
@@ -468,7 +468,7 @@ def construir_pdf():
         "El método de Euler discretiza el tiempo mediante aproximación por diferencias finitas hacia adelante. "
         "Si el paso de tiempo &Delta;t es demasiado grande, el algoritmo introduce <b>inestabilidades numéricas artificiales</b> "
         "(oscilaciones numéricas espurias o divergencias hacia el infinito).<br/>"
-        "La regla matemática de estabilidad de Dinámica de Sistemas establece que el paso de integración debe ser menor o igual a "
+        "Una regla práctica conservadora es seleccionar un paso menor o igual a "
         "la mitad de la constante de tiempo más rápida del sistema (&tau;_min):",
         STYLE_BODY
     ))
@@ -479,10 +479,9 @@ def construir_pdf():
             "&bull; Constante de tiempo de reparación: <i>T_rep = 1.5 meses</i>.<br/>"
             "&bull; Constante de tiempo del retardo de MP: <i>&tau;_mp = 3.0 meses</i>.<br/>"
             "&bull; Constante más rápida: <i>&tau;_min = 1.5 meses</i>.<br/>"
-            "&bull; Límite de estabilidad estricto: <i>&Delta;t &le; &tau;_min / 2 = 1.5 / 2 = 0.75 meses</i>.<br/>"
+            "&bull; Referencia heurística: <i>&Delta;t &le; &tau;_min / 2 = 1.5 / 2 = 0.75 meses</i>.<br/>"
             "Al elegir <b>&Delta;t = 0.25 meses (1 semana)</b>, se cumple <i>&Delta;t &le; &tau;_min / 6</i>. "
-            "Esto sitúa la simulación en una zona de convergencia numérica incondicional, garantizando que las trayectorias no contengan "
-            "ruido numérico y coincidan con un error menor al 0.1% frente a métodos de orden superior como Runge-Kutta 4.",
+            "La estabilidad del sistema no lineal no queda garantizada por esta regla. La reducción de dt de 0,25 a 0,0625 cambia el costo semestral en 0,009%, lo cual respalda la precisión para este caso.",
             STYLE_CELL
         )
     ]
@@ -518,31 +517,31 @@ def construir_pdf():
 
         [Paragraph("<b>Sin MP</b>", STYLE_CELL_BOLD),
          Paragraph("0 meses", STYLE_CELL),
-         Paragraph("0.30", STYLE_CELL),
-         Paragraph("56.8 %", STYLE_CELL),
-         Paragraph("USD 1,607 k", STYLE_CELL),
-         Paragraph("<b>Catastrófico:</b> El taller colapsa durante 52 meses. Las pérdidas por inactividad representan el 77% del costo.", STYLE_CELL)],
+         Paragraph("0.081", STYLE_CELL),
+         Paragraph("71.96 %", STYLE_CELL),
+         Paragraph("USD 1,218 k", STYLE_CELL),
+         Paragraph("<b>Catastrófico:</b> El taller alcanza su capacidad durante 52,25 meses. Las pérdidas por inactividad representan el 82.6% del costo.", STYLE_CELL)],
 
         [Paragraph("<b>MP Baja</b>", STYLE_CELL_BOLD),
          Paragraph("12 meses", STYLE_CELL),
-         Paragraph("0.48", STYLE_CELL),
-         Paragraph("66.1 %", STYLE_CELL),
-         Paragraph("USD 1,440 k", STYLE_CELL),
+         Paragraph("0.606", STYLE_CELL),
+         Paragraph("89.32 %", STYLE_CELL),
+         Paragraph("USD 648 k", STYLE_CELL),
          Paragraph("<b>Insuficiente:</b> Frena parcialmente la caída, pero el taller sigue saturado casi 48 meses. El costo sigue siendo alto.", STYLE_CELL)],
 
         [Paragraph("<b>MP Intermedia</b>", STYLE_CELL_BOLD),
          Paragraph("6 meses", STYLE_CELL),
-         Paragraph("0.83", STYLE_CELL),
-         Paragraph("94.1 %", STYLE_CELL),
-         Paragraph("<b>USD 445 k</b>", STYLE_CELL_BOLD),
-         Paragraph("<b>ÓPTIMO GLOBAL:</b> Mantiene las fallas por debajo del tope del taller (nunca satura). Ahorra un <b>72% de costo</b> frente a 'Sin MP'.", STYLE_CELL)],
+         Paragraph("0.783", STYLE_CELL),
+         Paragraph("94.75 %", STYLE_CELL),
+         Paragraph("<b>USD 492 k</b>", STYLE_CELL_BOLD),
+         Paragraph("<b>MEJOR DE CUATRO:</b> Mantiene las fallas por debajo del tope del taller (nunca satura). Ahorra un <b>59.6% de costo</b> frente a 'Sin MP'.", STYLE_CELL)],
 
         [Paragraph("<b>MP Intensiva</b>", STYLE_CELL_BOLD),
          Paragraph("3 meses", STYLE_CELL),
-         Paragraph("0.90", STYLE_CELL),
-         Paragraph("96.7 %", STYLE_CELL),
-         Paragraph("USD 475 k", STYLE_CELL),
-         Paragraph("<b>Sobremantenimiento:</b> Gana apenas 2.6% de disponibilidad pero cuesta 30,000 USD más por rendimientos decrecientes de B1.", STYLE_CELL)]
+         Paragraph("0.881", STYLE_CELL),
+         Paragraph("95.65 %", STYLE_CELL),
+         Paragraph("USD 543 k", STYLE_CELL),
+         Paragraph("<b>Sobremantenimiento:</b> Gana apenas 0.91 puntos porcentuales de disponibilidad pero cuesta 50,531 USD más por rendimientos decrecientes de B1.", STYLE_CELL)]
     ]
 
     t_pol = Table(politicas_tabla, colWidths=[90, 55, 60, 75, 95, 165])
@@ -559,16 +558,16 @@ def construir_pdf():
     story.append(t_pol)
     story.append(Spacer(1, 10))
 
-    story.append(Paragraph("6.1. La Curva Convexa y la Asimetría del Riesgo", STYLE_H2))
+    story.append(Paragraph("6.1. Barrido de intervalos y asimetría de costos", STYLE_H2))
     story.append(Paragraph(
-        "El barrido continuo del intervalo de mantenimiento revela que la curva de costo total respecto al intervalo es marcadamente convexa. "
-        "El mínimo de costo se sitúa en un intervalo de <b>6 meses</b>.<br/>"
+        "El barrido discreto del intervalo de mantenimiento revela que la curva de costo total respecto al intervalo presenta un mínimo en el rango probado. "
+        "El mínimo de costo se sitúa en un intervalo de <b>6.5 meses</b> en la malla evaluada.<br/>"
         "Más importante aún es la <b>asimetría del error</b>:<br/>"
-        "&bull; Si la organización se equivoca por exceso de celo y hace MP cada 3 meses, el costo total sube apenas un 10% por encima del óptimo.<br/>"
-        "&bull; Si la organización se equivoca por defecto y relaja el MP a 12 meses, el costo total se dispara un 223% por encima del óptimo debido "
+        "&bull; Si la organización se equivoca por exceso de celo y hace MP cada 3 meses, el costo total sube apenas un 10.3% frente a 6 meses.<br/>"
+        "&bull; Si la organización se equivoca por defecto y relaja el MP a 12 meses, el costo total se dispara un 31.7% frente a 6 meses debido "
         "a la saturación del taller.<br/>"
         "<b>Regla de Ingeniería:</b> En sistemas con límites de capacidad y sobrecarga de fallas, <i>equivocarse por exceso de mantenimiento "
-        "preventivo es un orden de magnitud más seguro y económico que equivocarse por defecto</i>.",
+        "preventivo resulta menos costoso que reducir la frecuencia a 12 meses en este caso</i>.",
         STYLE_BODY
     ))
     story.append(Spacer(1, 6))

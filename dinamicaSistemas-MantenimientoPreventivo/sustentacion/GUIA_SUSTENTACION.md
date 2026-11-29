@@ -53,7 +53,7 @@ Verificación que se puede mostrar en vivo: conservación de 100 equipos, primer
 
 ## Antes de presentar
 
-- Confirmar con el compañero que ambos utilizarán las cifras de este complemento; revisar las aclaraciones.
+- Confirmar con el compañero que ambos utilizarán las cifras reproducibles de este complemento y de los documentos principales actualizados.
 - Tener abiertas las gráficas y el motor. Ensayar un cambio sin depender de internet.
 - Explicar qué se hizo con IA y cómo se verificó: lectura de ecuaciones, cálculo manual, comparación de trayectorias y pruebas ejecutadas. No atribuir al grupo una revisión que todavía no hayan realizado personalmente.
 - Ensayar sin leer y detenerse antes de 20 minutos. En las respuestas individuales: significado, unidades, mecanismo y, cuando sea posible, un cálculo breve.

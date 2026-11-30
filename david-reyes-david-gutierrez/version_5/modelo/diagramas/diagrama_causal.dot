@@ -1,0 +1,16 @@
+digraph CLD {
+  graph [rankdir=TB, splines=true, nodesep=0.55, ranksep=0.55, fontname="Helvetica", pad=0.2, bgcolor="white"];
+  node [shape=box, style="rounded", fontname="Helvetica-Bold", fontsize=13, color="#666666", width=1.9, height=0.55];
+  edge [fontname="Helvetica-Bold", fontsize=16, color="#555555", arrowsize=0.8];
+  M [label="Capacidad del\nmodelo M", style="rounded,dashed"];
+  K [label="Confianza K"]; V [label="Velocidad\npercibida V"]; a [label="Uso de IA a"];
+  Des [label="Tasa de\ndesarrollo Des"]; U [label="Comprensión U"]; r [label="Rigor de\nrevisión r"];
+  Gen [label="Generación\nde deuda Gen"]; D [label="Deuda técnica D", color="#1f4e8c", penwidth=2.2, style="rounded,filled", fillcolor="#eaf1fb"];
+  ED [label="Efecto de la\ndeuda E_D"]; Pago [label="Pago de\ndeuda Pago"]; P [label="Presión de\nplazo P"]; I [label="Incidentes I"];
+  M -> K [label="+"]; M -> Des [label="+"]; M -> Gen [label="−"];
+  V -> K [label="+ ‖"]; K -> a [label="+"]; a -> Des [label="+"]; Des -> V [label="+ ‖"];
+  a -> U [label="−"]; U -> r [label="+"]; K -> r [label="−"]; r -> Gen [label="−"]; r -> I [label="−"];
+  a -> Gen [label="+"]; Des -> Gen [label="+"]; Gen -> D [label="+"]; D -> I [label="+"]; I -> K [label="−"];
+  D -> ED [label="−"]; ED -> Des [label="+"]; ED -> Pago [label="+"]; Pago -> D [label="−"];
+  Des -> P [label="−"]; P -> r [label="−"];
+}

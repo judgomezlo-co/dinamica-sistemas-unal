@@ -1,0 +1,1389 @@
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------------
+% Paquetes
+% ------------------------------------------------------------------
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+\usepackage{iftex}
+% con XeTeX (Tectonic) o LuaTeX, T1 daña signos como la interrogación de apertura
+\ifPDFTeX\usepackage[T1]{fontenc}\else\usepackage{fontspec}\fi
+\ifPDFTeX\usepackage{lmodern}\fi
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xltabular}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{needspace}
+
+\definecolor{enlace}{RGB}{31,78,140}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=enlace,citecolor=black}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\setlist{itemsep=0.25em,topsep=0.3em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Figuras de la simulación: archivo, pie y etiqueta
+\graphicspath{{figuras/}}
+\newcommand{\figura}[3]{%
+  \begin{figure}[H]\centering
+  \includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{#1.png}
+  \caption{#2}\label{#3}
+  \end{figure}}
+
+% Nombres de variables del modelo
+\newcommand{\Des}{\mathit{Des}}
+\newcommand{\Gen}{\mathit{Gen}}
+\newcommand{\Pago}{\mathit{Pago}}
+\newcommand{\Proy}{\mathit{Proy}}
+\newcommand{\dIA}{\delta_{\mathit{IA}}}
+
+\title{\textbf{Proyecto de Dinámica de Sistemas}\\[0.4em]
+\large Sistema experimental, marco metodológico y resultados (versión 5)\\[0.2em]
+\normalsize Agentes de IA, deuda técnica y confianza en equipos de desarrollo de software}
+\author{David Reyes \and David Gutiérrez}
+\date{29 de noviembre de 2026 (versión 5)}
+
+\begin{document}
+\maketitle
+
+\textbf{Cambios frente a la versión 4.} Esta versión prepara la exposición y la sustentación con la rúbrica del proyecto final. Las ecuaciones, los valores y los escenarios no cambian, así que todas las cifras de la versión 4 se mantienen. Lo que cambia es la coherencia entre los diagramas y la implementación, y la evidencia de que la simulación es correcta:
+\begin{itemize}
+  \item El problema se plantea como un comportamiento en el tiempo, con su modo de referencia, una pregunta que el modelo responde y la justificación del horizonte (sección~\ref{sec:planteamiento}). La frontera explica por qué cada variable es endógena, exógena o excluida (sección~\ref{sec:frontera}) y los supuestos se justifican uno por uno (sección~\ref{sec:supuestos}).
+  \item El diagrama causal se rehízo para que cada flecha corresponda a un término de las ecuaciones (sección~\ref{sec:causal}). Se quitaron dos flechas que no estaban implementadas (presión $\to$ refactorización y comprensión $\to$ uso de IA), se corrigió la polaridad de deuda $\to$ pago y se agregaron las que sí estaban en las ecuaciones pero no en el diagrama (capacidad del modelo $\to$ desarrollo, presión $\to$ revisión, deuda $\to$ incidentes $\to$ confianza). Por eso cambian los bucles: ahora son siete, cada uno con su mecanismo, sus demoras y cuándo domina.
+  \item Se agrega el diagrama de niveles y flujos (sección~\ref{sec:sf}). La velocidad percibida $V$ pasa a ser el sexto nivel: en el código es un estado que se integra, no una auxiliar.
+  \item Se agregan las tablas de condiciones iniciales y de consistencia dimensional (sección~\ref{sec:sf}).
+  \item Nuevas comprobaciones en los resultados: umbral analítico de la deuda, dominancia de bucles, equilibrio de la comprensión, condiciones extremas y paso de integración (secciones~\ref{sec:dominancia} a~\ref{sec:comprobaciones}). La prueba con $N = 0$, que antes no se podía evaluar, ahora pasa.
+  \item Sección nueva sobre el uso de inteligencia artificial y cómo se verificó lo que produjo (sección~\ref{sec:ia}).
+\end{itemize}
+Las versiones 3 y 4 ajustaron los valores con datos publicados y agregaron los resultados; sus notas de cambios están en esos documentos.
+
+\textbf{Dónde está cada criterio de la rúbrica.}
+
+{\small
+\begin{xltabular}{\textwidth}{L{5.2cm}Y}
+\caption{Criterios de la rúbrica y dónde se responden.}\label{tab:rubrica}\\
+\toprule
+\textbf{Criterio} & \textbf{Dónde}\\
+\midrule
+G1. Problema y delimitación & Sección~\ref{sec:planteamiento} (comportamiento en el tiempo, pregunta, horizonte) y~\ref{sec:frontera} (frontera)\\
+G2. Relaciones causales, realimentación y supuestos & Sección~\ref{sec:causal} (tablas de enlaces, bucles y demoras) y~\ref{sec:supuestos} (supuestos)\\
+G3. Coherencia entre objetivos, estructura e implementación & Sección~\ref{sec:sf} (diagrama de niveles y flujos, ecuaciones, condiciones iniciales y unidades) y~\ref{sec:justificacion} (origen de cada parámetro)\\
+G4. Interpretación de la simulación & Sección~\ref{sec:resultados}: niveles y bucles, dominancia, umbral de la deuda y comprobaciones\\
+G5. Escenarios, limitaciones y conclusiones & Secciones~\ref{sec:escenarios-res} a~\ref{sec:limresultados} y~\ref{sec:conclusiones}\\
+G6. Claridad y manejo del tiempo & \texttt{presentacion.html} (20 minutos, con cronómetro)\\
+I1 a I3. Sustentación individual & \texttt{guia\_sustentacion.md}: preguntas por variable, lectura de cada gráfica y predicciones verificadas\\
+\bottomrule
+\end{xltabular}
+}
+
+% ==================================================================
+\section{Planteamiento resumido}\label{sec:planteamiento}
+% ==================================================================
+
+El sistema estudiado es un equipo de desarrollo y sus agentes de IA tratados como un solo sistema: la IA acelera la entrega al inicio, pero la deuda técnica que deja puede frenar al equipo meses después y arrastrarse a proyectos nuevos.
+
+\textbf{Pregunta de investigación.} ¿Cómo afectan, positiva y negativamente, los agentes de IA los tiempos de desarrollo a corto y largo plazo, y cómo la mejora constante de los modelos interviene con el tiempo en el comportamiento y la confianza de los equipos?
+
+\subsection*{El problema como comportamiento en el tiempo}
+El problema no es si la IA es ``buena'' o ``mala'', sino una forma de curva. Al adoptar agentes de IA la velocidad de entrega sube en las primeras semanas; si la deuda técnica que dejan no se controla, la velocidad se estanca o cae por debajo de la que tenía el equipo sin IA, mientras la deuda sigue creciendo (figura~\ref{fig:referencia}). Ese patrón es el \emph{modo de referencia} que el modelo debe poder generar o descartar. Lo respaldan He et al.\ (2026), que miden en repositorios reales una ganancia de velocidad que se disipa en unos dos meses y una deuda que persiste y frena la velocidad, y METR (2025), donde desarrolladores expertos fueron más lentos con IA aunque creían ir más rápido.
+
+\figura{11_modo_referencia}{Modo de referencia: curvas estilizadas, no simuladas, del patrón que el modelo debe explicar.}{fig:referencia}
+
+\textbf{Pregunta que responde el modelo.} Para un equipo de 6 personas que hace cuatro proyectos de 26 semanas sobre la misma base de código: ¿en qué condiciones la entrega con agentes de IA queda por debajo de la de un equipo sin IA antes de la semana 104, y qué políticas de revisión y refactorización lo evitan?
+
+\subsection*{Horizonte temporal: 104 semanas}
+\begin{itemize}
+  \item \textbf{Cubre cuatro proyectos.} H2 exige ver si la deuda de un proyecto alarga el siguiente; con cuatro proyectos hay tres traspasos de deuda.
+  \item \textbf{Es largo frente a las constantes de tiempo.} Las más lentas son la comprensión ($1/\lambda = 20$ semanas) y la acumulación de deuda entre proyectos. 104 semanas son unas 5 constantes de tiempo de $U$ y 13 de la confianza ($\tau_K = 8$): alcanzan para ver el transitorio completo y no solo la ganancia inicial, que dura unas 8 semanas.
+  \item \textbf{No pasa de donde hay datos.} $t = 0$ es octubre de 2025 y la curva de $M$ tiene datos hasta septiembre de 2026 (semana 48). Más allá de 104 semanas la capacidad de los modelos sería pura extrapolación.
+\end{itemize}
+Un horizonte de 26 semanas solo mostraría la fase en que domina R1 y daría la falsa conclusión de que la IA siempre acelera.
+
+\subsection*{Hipótesis operacionales}
+Formuladas para poder probarlas en simulación:
+
+\begin{description}[leftmargin=2.2em,style=sameline]
+  \item[H1.] Con uso intensivo de IA y revisión baja, la velocidad de entrega sube en los primeros meses y luego cae por debajo del escenario sin IA, porque la deuda técnica reduce la productividad efectiva.
+  \item[H2.] La deuda no pagada en un proyecto se hereda (código y componentes reutilizados) y alarga la duración de los proyectos siguientes.
+  \item[H3.] Una mayor capacidad de los modelos eleva la confianza del equipo y reduce la revisión; si la calidad del código no mejora al mismo ritmo, la deuda crece aunque el modelo sea mejor.
+  \item[H4.] Políticas de revisión obligatoria y un presupuesto fijo de refactorización conservan la mayor parte de la ganancia de velocidad y evitan el estancamiento.
+\end{description}
+
+\subsection*{Objetivos}
+Todos se cumplen con datos secundarios: literatura, datasets públicos y repositorios de GitHub. La sección~\ref{sec:prueba} indica la fuente de cada uno.
+
+\begin{description}[leftmargin=2.2em,style=sameline]
+  \item[O1.] Representar el equipo de desarrollo y los agentes de IA como un único sistema, con su frontera, niveles y flujos.
+  \item[O2.] Medir el impacto positivo y negativo de los agentes de IA en la velocidad y la calidad del desarrollo a partir de estudios publicados y métricas de repositorios.
+  \item[O3.] Identificar las relaciones causales positivas y negativas entre los elementos del sistema, cada una respaldada por al menos una fuente.
+  \item[O4.] Descubrir los bucles de retroalimentación y su tipo (reforzador o compensador).
+  \item[O5.] Evaluar medidas que equilibren el sistema, sus flujos y niveles.
+  \item[O6.] Construir y validar un modelo de simulación que describa el comportamiento del sistema.
+\end{description}
+
+% ==================================================================
+\section{Sistema experimental}
+% ==================================================================
+
+El sistema experimental es un modelo de simulación de un equipo de 6 desarrolladores que ejecuta proyectos sucesivos sobre una misma base de código durante 104 semanas (2 años), con paso de tiempo $\Delta t = 0{,}25$ semanas. La semana 0 corresponde a octubre de 2025. Una \emph{tarea} equivale a un pull request (PR) fusionado, la unidad que usan las fuentes de productividad (Cui et al., LinearB, AIDev). Los valores de esta sección se justifican en la sección~\ref{sec:justificacion}; siguen siendo valores de partida que se afinan en la fase 4 con los datasets públicos y la minería de repositorios.
+
+\subsection{Frontera del sistema}\label{sec:frontera}
+
+{\small
+\begin{xltabular}{\textwidth}{L{2.4cm}L{5.2cm}Y}
+\caption{Frontera del sistema y por qué cada variable queda donde queda.}\\
+\toprule
+\textbf{Tipo} & \textbf{Variables} & \textbf{Por qué}\\
+\midrule
+Endógenas (las calcula el modelo) & Backlog, entregas, deuda técnica, confianza en la IA, comprensión del código, velocidad percibida, presión de plazo, uso de IA, rigor de revisión, incidentes percibidos & Forman los bucles de la hipótesis. Si alguna entrara como dato se rompería un bucle: con la confianza fija, por ejemplo, no existirían R1 ni B1\\
+Exógenas (entran como datos o escenarios) & Capacidad de los modelos $M$ (curva S anclada en SWE-bench Pro), tamaño del equipo $N$, alcance de cada proyecto $B_0$, calendario de proyectos (semanas 0, 26, 52 y 78) y las políticas $f$ y piso de revisión & El equipo no controla $M$: la fijan los proveedores de modelos. $N$, $B_0$ y el calendario son iguales en todos los escenarios para que la comparación sea justa. $f$ y el piso de revisión son las palancas de política que se evalúan\\
+Excluidas & Rotación y contratación; costo de licencias; cambios de requisitos; dependencia (usar más IA porque se entiende menos el código); tiempo que consume revisar; recorte de la refactorización por la presión & Rotación y contratación cambiarían $N$ y mezclarían su efecto con el de la IA. Las licencias no cambian velocidad ni deuda. Los requisitos se fijan para comparar escenarios. Las tres últimas son mecanismos plausibles sin dato para calibrarlos: se dejan fuera y se discuten como límites (sección~\ref{sec:limresultados})\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Niveles (stocks)}
+
+\begin{xltabular}{\textwidth}{L{3.6cm}L{2.4cm}L{2.4cm}Y}
+\caption{Niveles del modelo (valores V3). $V$ se agrega como nivel en la versión 5.}\\
+\toprule
+\textbf{Nivel} & \textbf{Unidad} & \textbf{Valor inicial} & \textbf{Qué representa}\\
+\midrule
+Backlog pendiente ($B$) & tareas (PR) & 216 por proyecto & Trabajo por hacer del proyecto activo; igual a la capacidad sin IA de 26 semanas\\
+Tareas completadas ($C$) & tareas (PR) & 0 & Funcionalidad entregada acumulada\\
+Deuda técnica ($D$) & tareas de retrabajo & 22 & Código duplicado, sin pruebas o mal estructurado que exige retrabajo; equivale a una razón de deuda de 10\,\% (calificación B de SonarQube)\\
+Confianza en la IA ($K$) & $[0,1]$ & $0{,}47$ & Confianza operativa: cuánto trabajo delega el equipo en el agente sin verificarlo\\
+Comprensión del código ($U$) & $[0,1]$ & $0{,}90$ & Qué tanto el equipo entiende su propia base de código\\
+Velocidad percibida ($V$) & tareas/semana & $\Des(0)$: 8,30 en E0 y 10,46 en E1 & Lo que el equipo cree que entrega: la tasa de desarrollo vista con un retardo de información de primer orden de 4 semanas\\
+\bottomrule
+\end{xltabular}
+
+\subsection{Flujos}
+
+\begin{xltabular}{\textwidth}{YL{5cm}L{3cm}}
+\caption{Flujos del modelo.}\\
+\toprule
+\textbf{Flujo} & \textbf{Entra a / sale de} & \textbf{Unidad}\\
+\midrule
+Tasa de desarrollo ($\Des$) & sale de $B$, entra a $C$ & tareas/semana\\
+Generación de deuda ($\Gen$) & entra a $D$ & tareas/semana\\
+Pago de deuda, refactorización ($\Pago$) & sale de $D$ & tareas/semana\\
+Ajuste de confianza & entra o sale de $K$ & 1/semana\\
+Aprendizaje y erosión de comprensión & entra o sale de $U$ & 1/semana\\
+Ajuste de la velocidad percibida & entra o sale de $V$ & tareas/semana$^2$\\
+Llegada de proyecto nuevo ($\Proy$) & pulso que recarga $B$; $D$ se conserva & tareas\\
+\bottomrule
+\end{xltabular}
+
+\subsection{Variables auxiliares y parámetros}
+
+\begin{xltabular}{\textwidth}{L{5.2cm}L{2.2cm}Y}
+\caption{Variables auxiliares y parámetros (valores V3).}\\
+\toprule
+\textbf{Variable} & \textbf{Tipo} & \textbf{Valor o forma inicial}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Variable} & \textbf{Tipo} & \textbf{Valor o forma inicial}\\
+\midrule
+\endhead
+Productividad base sin deuda ($p_0$) & parámetro & 2 tareas/persona/semana (equivale a 1,54 PR observados con la deuda inicial)\\
+Capacidad del modelo ($M$) & exógena & Curva S: $0{,}44$ en la semana 0, $0{,}61$ en la 48 y $0{,}76$ en la 104 (asíntota $0{,}9$)\\
+Fracción de trabajo con IA ($a$) & auxiliar & $a_{\max} K$ con $a_{\max} = 0{,}9$; $a(0) = 0{,}42$\\
+Multiplicador de velocidad IA & auxiliar & $1 + g\,a\,M$, con $g = 1{,}4$ (ganancia inicial de 26\,\%)\\
+Rigor de revisión ($r$) & auxiliar & $r_0\,U\,(1-\kappa K)\,E_P$ con $r_0 = 0{,}6$ y $\kappa = 0{,}3$; $r(0) = 0{,}46$\\
+Efecto de la deuda en productividad ($E_D$) & tabla & $D/B_0$: 0; 0,1; 0,2; 0,5; 1 $\to$ 1; 0,77; 0,67; 0,58; 0,50\\
+Presión de plazo ($P$) & auxiliar & Tareas pendientes / (semanas restantes $\times$ capacidad); $P(0) = 1$\\
+Fracción asignada a refactorizar ($f$) & política & 10\,\% base; 20\,\% en escenarios de control\\
+Incidentes percibidos ($I$) & auxiliar & $\eta\,D\,(1-r)$, con $I(0) = 0{,}10$ (tasa de fallo de cambios)\\
+\bottomrule
+\end{xltabular}
+
+\subsection{Supuestos}\label{sec:supuestos}
+
+{\small
+\begin{xltabular}{\textwidth}{L{5.4cm}Y}
+\caption{Supuestos, su justificación y su efecto.}\\
+\toprule
+\textbf{Supuesto} & \textbf{Justificación y efecto}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Supuesto} & \textbf{Justificación y efecto}\\
+\midrule
+\endhead
+Todas las tareas tienen el mismo tamaño y el equipo es homogéneo & Una tarea es un PR fusionado, la unidad de LinearB y AIDev, así que se pueden usar tasas medias. Oculta la variación entre personas, que el Monte Carlo cubre en parte con el rango de $p_0$\\
+La deuda no desaparece al cerrar un proyecto & La deuda vive en la base de código, que se reutiliza (Besker et al., 2019). Es lo que permite probar H2\\
+El equipo reacciona a lo que percibe: velocidad promediada en 4 semanas y confianza que se ajusta en 8 & He et al.: la ganancia de velocidad se disipa en unos 2 meses, el tiempo en que el equipo alcanza a ver el cambio. Sin estas demoras la confianza respondería al instante y no habría sobreconfianza\\
+El uso de IA depende solo de la confianza: $a = a_{\max} K$ & Sonar: la fracción de código con IA sigue a la confianza operativa. Deja fuera la dependencia (usar más IA porque se entiende menos el código), y por eso el diagrama no tiene esa flecha\\
+La mejora del modelo reduce la deuda por tarea con IA, $(1-M)$, y a la vez sube la confianza, $\beta M$ & Es la tensión que prueba H3: Stack Overflow y Sonar muestran que la adopción sube más rápido que la confianza declarada\\
+La revisión reduce la deuda que se genera, no la que ya existe & Una revisión detecta defectos del cambio que revisa (Boehm y Basili, 2001). La deuda acumulada solo sale por refactorización\\
+Una tarea de retrabajo cuesta lo mismo que una tarea nueva, y la deuda frena igual el desarrollo y la refactorización & Permite medir la deuda en tareas y usar el mismo $E_D$ en~\eqref{eq:Des} y~\eqref{eq:Pago}. Tiene una consecuencia fuerte: el nivel de deuda no decide si la deuda crece o baja (sección~\ref{sec:umbral})\\
+La revisión no consume capacidad y la presión no recorta el presupuesto de refactorización $f$ & Simplificaciones sin dato para calibrarlas. Favorecen a E2 y E6 (sección~\ref{sec:limresultados})\\
+$K$ es confianza operativa (delegación sin verificar), no la declarada en encuestas & La adopción sube mientras la confianza declarada baja (sección~\ref{sec:justificacion}); si $K$ fuera la declarada, el uso de IA tendría que caer\\
+En E0 la confianza queda fija en $K(0)$ & Sin IA no hay evidencia con qué ajustarla. Como $(1-\kappa K)$ también reduce la revisión, con $K$ fijo la revisión de E0 es la del arranque, $r(0) = 0{,}46$\\
+E0 parte en equilibrio: la deuda que se genera es igual a la que se paga & Así cualquier cambio en E1 a E6 se debe a la IA y a las políticas, no a una condición inicial desbalanceada (Sterman, 2000)\\
+\bottomrule
+\end{xltabular}
+}
+
+% ==================================================================
+\section{Diagrama causal e hipótesis dinámica}\label{sec:causal}
+
+\textbf{Hipótesis dinámica.} R1 domina las primeras semanas y la velocidad sube. La deuda se acumula con demora y, si el freno que produce (B1) crece más rápido que el multiplicador de la IA, B1 toma el control y la entrega cae por debajo de la del equipo sin IA. Cuando el equipo se atrasa, R2 se activa y acelera la caída. La mejora de los modelos alimenta a la vez a R1 (más velocidad y más confianza) y al control de la deuda (menos deuda por tarea).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth,height=0.72\textheight,keepaspectratio]{diagrama_causal.pdf}
+\caption{Diagrama causal. Cada flecha corresponde a un término de las ecuaciones de la sección~\ref{sec:sf} (tabla~\ref{tab:enlaces}). ``+'': las variables cambian en el mismo sentido; ``$-$'': en sentido opuesto; ``$\|$'': demora. Recuadro punteado: variable exógena; recuadro azul: nivel central. R: bucle reforzador; B: compensador.}
+\label{fig:causal}
+\end{figure}
+
+\subsection{Enlaces: polaridad, mecanismo, ecuación y fuente}
+
+{\small
+\begin{xltabular}{\textwidth}{L{2.2cm}L{0.6cm}YL{2.6cm}L{3.0cm}}
+\caption{Enlaces del diagrama causal.}\label{tab:enlaces}\\
+\toprule
+\textbf{Enlace} & \textbf{Pol.} & \textbf{Mecanismo} & \textbf{Ecuación} & \textbf{Fuente}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Enlace} & \textbf{Pol.} & \textbf{Mecanismo} & \textbf{Ecuación} & \textbf{Fuente}\\
+\midrule
+\endhead
+$M \to K$ & $+$ & Un modelo más capaz sube la confianza objetivo & $\beta M$ en~\eqref{eq:Kstar} & Sonar 2026--2027; Stack Overflow 2025\\
+$M \to \Des$ & $+$ & Un modelo mejor acelera más cada tarea hecha con IA & $g\,a\,M$ en~\eqref{eq:Des} & Cui et al.\ (2025); LinearB 2026\\
+$M \to \Gen$ & $-$ & Un modelo mejor deja menos defectos por tarea & $(1-M)$ en~\eqref{eq:Gen} & CodeRabbit (2025); SWE-bench Pro\\
+$V \to K$ & $+\ \|$ & Ver más velocidad sube la confianza, con demora $\tau_K$ & $\alpha(V/V_0-1)$ en~\eqref{eq:Kstar} y~\eqref{eq:K} & METR (2025); He et al.\ (2026)\\
+$K \to a$ & $+$ & Más confianza, más trabajo delegado & \eqref{eq:a} & Sonar 2026\\
+$a \to \Des$ & $+$ & La IA multiplica las tareas por semana & $1 + g\,a\,M$ en~\eqref{eq:Des} & Cui et al.\ (2025)\\
+$\Des \to V$ & $+\ \|$ & La velocidad percibida es la entrega reciente, vista con demora $\tau_V$ & \eqref{eq:V} & Retardo de información (Sterman, 2000)\\
+$a \to U$ & $-$ & Delegar sin escribir el código erosiona la comprensión y frena el aprendizaje & $\mu a(1-r)U$ y $\lambda(1-a)(1-U)$ en~\eqref{eq:U} & Anthropic (2026)\\
+$U \to r$ & $+$ & Quien entiende el código detecta más defectos al revisar & $r_0 U$ en~\eqref{eq:r} & Anthropic (2026); Boehm y Basili (2001)\\
+$K \to r$ & $-$ & Más confianza, menos verificación & $(1-\kappa K)$ en~\eqref{eq:r} & Sonar 2026; Perry et al.\ (2023)\\
+$P \to r$ & $-$ & Con el plazo encima se revisa menos (solo si $P > 1$) & $E_P(P)$ en~\eqref{eq:r} & Kuutila et al.\ (2020)\\
+$\Des \to P$ & $-$ & Más capacidad, menos presión con el mismo backlog & \eqref{eq:P} & Abdel-Hamid y Madnick (1991)\\
+$a \to \Gen$ & $+$ & Una tarea con IA deja 1,7 veces más deuda que una manual al inicio, y la IA hace más tareas & $\dIA(1-M)a$ frente a $\delta_h(1-a)$ en~\eqref{eq:Gen} & CodeRabbit (2025); He et al.\ (2026)\\
+$\Des \to \Gen$ & $+$ & Cada tarea entregada deja algo de deuda & $\Des$ en~\eqref{eq:Gen} & Besker et al.\ (2019)\\
+$r \to \Gen$ & $-$ & La revisión atrapa defectos antes de fusionar & $(1-r)$ en~\eqref{eq:Gen} & Boehm y Basili (2001)\\
+$\Gen \to D$ & $+$ & Flujo de entrada del nivel & \eqref{eq:D} & Conservación\\
+$\Pago \to D$ & $-$ & Flujo de salida del nivel & \eqref{eq:D} & Conservación\\
+$D \to E_D$ & $-$ & El código con deuda es más lento de modificar & Tabla $E_D(D/B_0)$ & Besker et al.\ (2019); Stripe; He et al.\ (2026)\\
+$E_D \to \Des$ & $+$ & Menos fricción, más tareas por semana & \eqref{eq:Des} & Ídem\\
+$E_D \to \Pago$ & $+$ & Refactorizar código con mucha deuda también es más lento & \eqref{eq:Pago} & Ídem (supuesto)\\
+$D \to I$ & $+$ & Más deuda, más fallos en producción & \eqref{eq:I} & DORA 2024\\
+$r \to I$ & $-$ & La deuda que pasó por revisión falla menos & $(1-r)$ en~\eqref{eq:I} & Boehm y Basili (2001)\\
+$I \to K$ & $-$ & Los incidentes bajan la confianza & $-\gamma I$ en~\eqref{eq:Kstar} & Stack Overflow 2024--2025\\
+\bottomrule
+\end{xltabular}
+}
+
+Dos notas sobre polaridades:
+\begin{itemize}
+  \item \textbf{$a \to \Gen$ puede cambiar de signo.} Por tarea, la IA deja más deuda que el trabajo manual mientras $\dIA(1-M) > \delta_h$, es decir, mientras $M < 1 - \delta_h/\dIA = 0{,}67$ (hasta la semana 69 en E1 y la 35 en E4). Después deja menos, pero la IA también aumenta el número de tareas. En E1 el efecto neto, $\partial \Gen/\partial a$, es positivo las 104 semanas; en E4 y E5 se vuelve negativo desde la semana 67 y 70, cuando $M > 0{,}8$.
+  \item \textbf{Deuda $\to$ pago no es positivo.} En la versión 4 se dibujaba ``más deuda, más refactorización'' (el bucle B2 de esa versión). En las ecuaciones el pago es $N p_0 f E_D$: con más deuda el equipo refactoriza \emph{más lento}. El mínimo con $D/\Delta t$ en~\eqref{eq:Pago} no es un mecanismo causal, solo impide que la deuda sea negativa.
+\end{itemize}
+
+\subsection{Bucles de realimentación}
+
+{\small
+\begin{xltabular}{\textwidth}{L{2.4cm}L{2.15cm}L{4.2cm}Y}
+\caption{Bucles de realimentación: recorrido, demoras y cuándo dominan.}\label{tab:bucles}\\
+\toprule
+\textbf{Bucle} & \textbf{Tipo} & \textbf{Recorrido} & \textbf{Demoras y dominancia}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Bucle} & \textbf{Tipo} & \textbf{Recorrido} & \textbf{Demoras y dominancia}\\
+\midrule
+\endhead
+R1 Entusiasmo & Reforzador & $K \to a \to \Des \to V \to K$ & Demoras $\tau_V$ y $\tau_K$. Domina al inicio en todos los escenarios con IA; con la tabla $E_D$ base, durante las 104 semanas\\
+B1 Fricción de la deuda & Compensador & $K \to a \to \Gen \to D \to E_D\,(-) \to \Des \to V \to K$ & La deuda tarda en acumularse y luego $\tau_V$ y $\tau_K$. Con la elasticidad de He et al.\ domina desde la semana 18,75 (sección~\ref{sec:dominancia})\\
+B2 La deuda frena su generación & Compensador & $D \to E_D\,(-) \to \Des \to \Gen \to D$ & Sin demora. Se anula con R3 (sección~\ref{sec:umbral})\\
+R3 La deuda frena su pago & Reforzador & $D \to E_D\,(-) \to \Pago \to D\,(-)$ & Sin demora. Se anula con B2: el nivel de deuda cambia la velocidad con que crece o baja, no el sentido\\
+R2 Trampa de la presión & Reforzador & $D \to E_D\,(-) \to \Des \to P\,(-) \to r\,(-) \to \Gen \to D$ & Solo actúa con $P > 1$. Dormido con la tabla base ($P \le 0{,}79$ en E1); activo 78 semanas en E1 con la elasticidad\\
+B3 Alarma por incidentes & Compensador & $K \to a \to \Gen \to D \to I \to K\,(-)$; también $K \to r\,(-) \to I\,(-) \to K\,(-)$ & Acumulación de deuda y $\tau_K$. Limita la confianza: con $\gamma = 3$ la deuda final de E1 baja de 60 a 39\\
+B4 Erosión de la comprensión & Compensador & $a \to U\,(-) \to r \to I\,(-) \to K\,(-) \to a$ & El más lento: $U$ se ajusta en unas 20 semanas ($1/\lambda$). Débil en 104 semanas; explica por qué E3 deja la comprensión más baja\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Demoras}
+
+{\small
+\begin{xltabular}{\textwidth}{L{3.6cm}L{2.6cm}Y}
+\caption{Dónde actúan las demoras.}\label{tab:demoras}\\
+\toprule
+\textbf{Demora} & \textbf{Tiempo} & \textbf{Dónde actúa y qué produce}\\
+\midrule
+Percepción de la velocidad & $\tau_V = 4$ semanas & $\Des \to V$. El equipo ve la velocidad promediada; retrasa R1 y B1\\
+Ajuste de la confianza & $\tau_K = 8$ semanas & $K^{*} \to K$. La confianza va detrás de la evidencia: sigue alta cuando la deuda ya frena (sobreconfianza)\\
+Acumulación de la deuda & nivel $D$ & $\Gen \to D \to E_D$. La deuda de hoy frena semanas después: es el retrabajo oculto de Abdel-Hamid y Madnick (1991)\\
+Comprensión & $1/\lambda = 20$ semanas; $1/\mu \approx 59$ & $a \to U \to r$. La erosión aparece meses después de adoptar la IA\\
+\bottomrule
+\end{xltabular}
+}
+
+La capacidad del modelo actúa por dos vías opuestas: reduce la deuda por tarea, pero sube la confianza, y la confianza baja el rigor de revisión. La deuda también alarga los proyectos nuevos porque se hereda en la base de código (H2).
+
+% ==================================================================
+\section{Modelo de niveles y flujos}\label{sec:sf}
+% ==================================================================
+
+
+El diagrama de niveles y flujos (figura~\ref{fig:sf}) muestra los seis niveles, sus flujos y las auxiliares que los regulan, dividido en tres sectores para que se lea. Las ecuaciones están implementadas en \texttt{modelo/modelo.py}; los coeficientes griegos son parámetros con valor justificado en la sección~\ref{sec:justificacion}. $N$ es el tamaño del equipo, $p_0$ la productividad base sin deuda y $B_0$ el tamaño del backlog de cada proyecto.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{diagrama_niveles_flujos.pdf}
+\caption{Diagrama de niveles y flujos por sectores. Cada nivel y cada flujo corresponde a una ecuación de esta sección y a una línea de \texttt{modelo.py}.}
+\label{fig:sf}
+\end{figure}
+
+\subsection*{Niveles: forma diferencial}
+\begin{align}
+\frac{dB}{dt} &= -\Des + \Proy(t) \label{eq:B}\\[4pt]
+\frac{dC}{dt} &= \Des \label{eq:C}\\[4pt]
+\frac{dD}{dt} &= \Gen - \Pago \label{eq:D}\\[4pt]
+\frac{dK}{dt} &= \frac{K^{*} - K}{\tau_K} \label{eq:K}\\[4pt]
+\frac{dU}{dt} &= \underbrace{\lambda\,(1-a)\,(1-U)}_{\text{aprendizaje}} \;-\; \underbrace{\mu\,a\,(1-r)\,U}_{\text{erosión}} \label{eq:U}\\[4pt]
+\frac{dV}{dt} &= \frac{\Des - V}{\tau_V} \label{eq:V}
+\end{align}
+
+\subsection*{Niveles: forma integral}
+Cada nivel es su valor inicial más la acumulación neta de sus flujos entre $0$ y $t$. Esta es la forma estándar de un nivel en dinámica de sistemas y la que Vensim pide en la función \texttt{INTEG(flujo neto, valor inicial)}.
+\begin{align}
+B(t) &= B(0) + \int_{0}^{t} \bigl[\Proy(s) - \Des(s)\bigr]\,ds, & B(0) &= 216 \label{eq:Bint}\\[4pt]
+C(t) &= C(0) + \int_{0}^{t} \Des(s)\,ds, & C(0) &= 0 \label{eq:Cint}\\[4pt]
+D(t) &= D(0) + \int_{0}^{t} \bigl[\Gen(s) - \Pago(s)\bigr]\,ds, & D(0) &= 22 \label{eq:Dint}\\[4pt]
+K(t) &= K(0) + \int_{0}^{t} \frac{K^{*}(s) - K(s)}{\tau_K}\,ds, & K(0) &= 0{,}47 \label{eq:Kint}\\[4pt]
+U(t) &= U(0) + \int_{0}^{t} \Bigl[\lambda\,\bigl(1-a(s)\bigr)\bigl(1-U(s)\bigr) - \mu\,a(s)\bigl(1-r(s)\bigr)\,U(s)\Bigr]\,ds, & U(0) &= 0{,}90 \label{eq:Uint}\\[4pt]
+V(t) &= V(0) + \int_{0}^{t} \frac{\Des(s) - V(s)}{\tau_V}\,ds, & V(0) &= \Des(0) \label{eq:Vint}
+\end{align}
+
+Como $B(0) = 216$ ya representa el primer proyecto, en la forma integral $\Proy(t)$ solo suma los pulsos de $B_0 = 216$ tareas de los proyectos siguientes, en las semanas $t_k \in \{26, 52, 78\}$. Su integral es el número de esos proyectos iniciados hasta $t$ por $B_0$:
+\begin{equation}
+\int_{0}^{t} \Proy(s)\,ds = B_0 \sum_{k} \mathbf{1}\{t_k \le t\}, \label{eq:Proyint}
+\end{equation}
+donde $\mathbf{1}\{\cdot\}$ vale 1 si la condición se cumple y 0 si no. Así el backlog del primer proyecto no se cuenta dos veces.
+
+\subsection*{Niveles: forma discreta (como se simula)}
+El simulador resuelve las integrales con el método de Euler, con paso $\Delta t = 0{,}25$ semanas. En cada paso, el nivel siguiente es el actual más el flujo neto por $\Delta t$:
+\begin{align}
+B_{t+\Delta t} &= B_t + \Delta t\,\bigl(\Proy_t - \Des_t\bigr) \label{eq:Bdisc}\\[2pt]
+C_{t+\Delta t} &= C_t + \Delta t\,\Des_t \label{eq:Cdisc}\\[2pt]
+D_{t+\Delta t} &= D_t + \Delta t\,\bigl(\Gen_t - \Pago_t\bigr) \label{eq:Ddisc}\\[2pt]
+K_{t+\Delta t} &= K_t + \Delta t\,\frac{K^{*}_t - K_t}{\tau_K} \label{eq:Kdisc}\\[2pt]
+U_{t+\Delta t} &= U_t + \Delta t\,\Bigl[\lambda\,(1-a_t)(1-U_t) - \mu\,a_t\,(1-r_t)\,U_t\Bigr] \label{eq:Udisc}\\[2pt]
+V_{t+\Delta t} &= V_t + \Delta t\,\frac{\Des_t - V_t}{\tau_V} \label{eq:Vdisc}
+\end{align}
+Con $\Delta t = 0{,}25$ y $\tau_K = 8$ semanas, en cada paso $K$ cierra $\Delta t/\tau_K \approx 3\,\%$ de la brecha con $K^{*}$; la prueba de error de integración (sección~\ref{sec:validacion}) verifica que reducir $\Delta t$ a $0{,}125$ no cambie los resultados.
+
+\subsection*{Flujos}
+\begin{align}
+\Des  &= N\,p_0\,(1-f)\,\bigl(1 + g\,a\,M\bigr)\,E_D\!\left(\frac{D}{B_0}\right) \label{eq:Des}\\[4pt]
+\Gen  &= \Des\,\Bigl[\delta_h\,(1-a) + \dIA\,(1-M)\,a\Bigr]\,(1-r) \label{eq:Gen}\\[4pt]
+\Pago &= \min\!\left(\frac{D}{\Delta t},\; N\,p_0\,f\,E_D\!\left(\frac{D}{B_0}\right)\right) \label{eq:Pago}
+\end{align}
+En la simulación la tasa de desarrollo se limita a $\min(\Des, B/\Delta t)$ para que el backlog no sea negativo, igual que el pago se limita a $D/\Delta t$.
+
+\subsection*{Auxiliares}
+\begin{align}
+a &= a_{\max}\,K \label{eq:a}\\[4pt]
+r &= r_0\,U\,(1-\kappa K)\,E_P(P) \label{eq:r}\\[4pt]
+K^{*} &= \min\!\Bigl\{1,\;\max\Bigl\{0,\; K_0 + \alpha\Bigl(\frac{V}{V_0}-1\Bigr) + \beta\,M - \gamma\,I\Bigr\}\Bigr\} \label{eq:Kstar}\\[4pt]
+I &= \eta\,D\,(1-r) \label{eq:I}\\[4pt]
+P &= \frac{B}{T_r\;\Des_{\mathrm{pot}}}, \qquad \Des_{\mathrm{pot}} = N\,p_0\,(1-f)\,(1+g\,a\,M)\,E_D, \qquad T_r = \max(t_{k} - t,\ 1) \label{eq:P}\\[4pt]
+M(t) &= \frac{M_\infty}{1 + e^{\,c_0 - k\,t}}, \qquad M_\infty = 0{,}9,\; c_0 = 0{,}044,\; k = 0{,}0164\ \text{por semana} \label{eq:M}
+\end{align}
+En~\eqref{eq:Kstar}, $K_0 = K(0) = 0{,}47$ y $V_0 = N\,p_0\,(1-f)\,E_D(D_0/B_0) = 8{,}32$ tareas/semana es la velocidad sin IA al inicio. La curva~\eqref{eq:M} pasa por $M(0) = 0{,}44$ y $M(48) = 0{,}61$, los dos puntos observados de la sección~\ref{sec:justificacion}.
+
+\begin{xltabular}{\textwidth}{L{2.6cm}YL{3.8cm}}
+\caption{Símbolos y valores iniciales (V3).}\\
+\toprule
+\textbf{Símbolo} & \textbf{Significado} & \textbf{Valor inicial}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Símbolo} & \textbf{Significado} & \textbf{Valor inicial}\\
+\midrule
+\endhead
+$N$ & Tamaño del equipo & 6 personas\\
+$p_0$ & Productividad base sin deuda & 2 tareas/persona/semana\\
+$B_0$ & Tareas por proyecto & 216\\
+$\Proy(t)$ & Pulso de $B_0$ tareas al iniciar cada proyecto & semanas 26, 52 y 78 (el proyecto de la semana 0 es $B(0)$)\\
+$f$ & Fracción de capacidad para refactorizar & $0{,}10$ (E3 y E6: $0{,}20$)\\
+$E_D$ & Tabla: efecto de la deuda en la productividad & $D/B_0 = 0;\,0{,}1;\,0{,}2;\,0{,}5;\,1 \to 1;\,0{,}77;\,0{,}67;\,0{,}58;\,0{,}50$\\
+$E_P$ & Tabla: la presión de plazo reduce la revisión & $P \le 1 \to 1$; $P = 1{,}5 \to 0{,}7$; $P \ge 2 \to 0{,}4$\\
+$\delta_h,\ \dIA$ & Deuda por tarea manual y por tarea con IA (antes de revisión) & $0{,}21$ y $0{,}64$\\
+$a_{\max}$ & Fracción máxima de trabajo con IA & $0{,}9$\\
+$g$ & Ganancia de velocidad por unidad de $a\,M$ & $1{,}4$\\
+$r_0,\ \kappa$ & Eficacia máxima de la revisión y efecto de la confianza sobre ella & $0{,}6$ y $0{,}3$\\
+$\tau_K,\ \tau_V$ & Retraso de ajuste de la confianza y de la velocidad percibida & 8 y 4 semanas\\
+$\lambda,\ \mu$ & Ritmo de aprendizaje y de erosión de la comprensión & $0{,}05$ y $0{,}017$ por semana\\
+$\alpha,\ \beta,\ \gamma$ & Sensibilidad de $K^{*}$ a velocidad, capacidad e incidentes & $0{,}5$; $0{,}7$; $1{,}0$\\
+$\eta$ & Incidentes por tarea de deuda no revisada & $0{,}0085$\\
+\bottomrule
+\end{xltabular}
+
+En~\eqref{eq:P}, $t_k$ es la fecha de inicio del proyecto siguiente (o la semana 104) y $T_r$ son las semanas que quedan. El término $(1-M)$ en la ecuación~\eqref{eq:Gen} es la forma en que la mejora del modelo entra al sistema: cada versión reduce la deuda por tarea, pero $\beta M$ sube la confianza en~\eqref{eq:Kstar} y $\kappa K$ baja la revisión en~\eqref{eq:r}; el saldo neto es lo que responde a H3.
+
+\subsection*{Condiciones iniciales}
+
+{\small
+\begin{xltabular}{\textwidth}{L{2.6cm}L{2.6cm}L{2.4cm}Y}
+\caption{Condiciones iniciales de los niveles.}\label{tab:ci}\\
+\toprule
+\textbf{Nivel} & \textbf{Valor en $t = 0$} & \textbf{Unidad} & \textbf{De dónde sale}\\
+\midrule
+$B(0)$ & 216 & tareas & Capacidad sin IA de 26 semanas: el plazo es exacto para E0 (equilibrio)\\
+$C(0)$ & 0 & tareas & Se cuenta desde el inicio del horizonte\\
+$D(0)$ & 22 & tareas de retrabajo & Razón de deuda de 10\,\%, calificación B de SonarQube\\
+$K(0)$ & 0,47 & adimensional & $a(0)/a_{\max} = 0{,}42/0{,}9$ (Sonar 2026)\\
+$U(0)$ & 0,90 & adimensional & Equipo que conoce su código; cota inferior 0,67 (Anthropic)\\
+$V(0)$ & 8,30 (E0); 10,46 (E1) & tareas/semana & $\Des(0)$: el equipo arranca sin sesgo de percepción\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection*{Consistencia dimensional}
+
+Cada ecuación se revisó a mano: las unidades de los dos lados coinciden (tabla~\ref{tab:dim}). Se usan dos convenciones: una tarea de retrabajo se mide igual que una tarea (supuesto de la sección~\ref{sec:supuestos}) y los índices $K$, $U$, $a$, $r$, $M$, $P$, $I$ y $E_D$ son adimensionales.
+
+{\small
+\begin{xltabular}{\textwidth}{L{4.6cm}L{3.0cm}Y}
+\caption{Consistencia dimensional (tarea = tr; semana = sem).}\label{tab:dim}\\
+\toprule
+\textbf{Ecuación} & \textbf{Lado izquierdo} & \textbf{Lado derecho}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ecuación} & \textbf{Lado izquierdo} & \textbf{Lado derecho}\\
+\midrule
+\endhead
+\eqref{eq:B} $dB/dt = -\Des + \Proy$ & tr/sem & tr/sem; en la forma integral, $\int \Proy\,ds = B_0 \times$ número de proyectos, en tr\\
+\eqref{eq:C} $dC/dt = \Des$ & tr/sem & tr/sem\\
+\eqref{eq:D} $dD/dt = \Gen - \Pago$ & tr/sem & tr/sem\\
+\eqref{eq:K} $dK/dt = (K^{*}-K)/\tau_K$ & 1/sem & adimensional / sem\\
+\eqref{eq:U} $dU/dt$ & 1/sem & $\lambda,\mu$ en 1/sem por factores adimensionales\\
+\eqref{eq:V} $dV/dt = (\Des - V)/\tau_V$ & tr/sem$^2$ & (tr/sem) / sem\\
+\eqref{eq:Des} $\Des = N p_0 (1-f)(1+gaM)E_D$ & tr/sem & personas $\times$ tr/(persona$\cdot$sem) $\times$ adimensionales\\
+\eqref{eq:Gen} $\Gen = \Des\,[\delta_h(1-a)+\dIA(1-M)a](1-r)$ & tr/sem & tr/sem $\times$ tr de retrabajo por tr ($\delta_h$, $\dIA$)\\
+\eqref{eq:Pago} $\Pago = \min(D/\Delta t,\ N p_0 f E_D)$ & tr/sem & tr/sem en los dos términos\\
+\eqref{eq:Kstar} $K^{*} = K_0 + \alpha(V/V_0-1) + \beta M - \gamma I$ & adimensional & $V/V_0$, $M$ e $I$ adimensionales; $\alpha$, $\beta$, $\gamma$ adimensionales\\
+\eqref{eq:I} $I = \eta D (1-r)$ & adimensional (fracción de cambios que fallan) & $\eta$ en 1/tr $\times$ tr\\
+\eqref{eq:r} $r = r_0 U (1-\kappa K) E_P(P)$ & adimensional & todos los factores adimensionales\\
+\eqref{eq:P} $P = B/(T_r \Des_{\mathrm{pot}})$ & adimensional & tr / (sem $\times$ tr/sem)\\
+\eqref{eq:M} $M = M_\infty/(1+e^{c_0 - kt})$ & adimensional & $k$ en 1/sem, así que $kt$ es adimensional\\
+$E_D(D/B_0)$ & adimensional & argumento tr/tr\\
+\bottomrule
+\end{xltabular}
+}
+
+% ==================================================================
+\section{Escenarios y diseño de experimentos}\label{sec:escenarios}
+% ==================================================================
+
+Cada hipótesis se prueba comparando escenarios contra una línea base sin IA, con los mismos 4 proyectos y el mismo horizonte de 104 semanas.
+
+\begin{xltabular}{\textwidth}{L{4.6cm}YL{2cm}}
+\caption{Escenarios de simulación.}\\
+\toprule
+\textbf{Escenario} & \textbf{Qué cambia} & \textbf{Prueba}\\
+\midrule
+E0 Sin IA & $a = 0$ fijo y $K$ constante en $K(0)$ & Línea base\\
+E1 Adopción libre & $a$ sube con $K$; $f = 10\,\%$; la revisión baja con la presión & H1, H2\\
+E2 Revisión obligatoria & $r$ no puede bajar de $0{,}7$ (revisión estructurada; ver sección~\ref{sec:justificacion}) & H4\\
+E3 Presupuesto de refactorización & $f = 20\,\%$ fijo & H4\\
+E4 Mejora acelerada del modelo & La curva de $M$ avanza al doble de velocidad: $M = 0{,}76$ en la semana 52 y $0{,}87$ en la 104 & H3\\
+E5 Mejora sin control & E4 + $\kappa = 0{,}6$ (el doble: el equipo deja de revisar) & H3\\
+E6 Política combinada & E2 + E3 + E4 & H4\\
+\bottomrule
+\end{xltabular}
+
+\subsection{Indicadores de salida}
+\begin{itemize}
+  \item Duración de cada proyecto (semanas hasta $B = 0$) y su tendencia del proyecto 1 al 4.
+  \item Tareas entregadas por semana a lo largo del horizonte.
+  \item Deuda técnica pico y deuda al final de cada proyecto.
+  \item Semana de cruce: cuando la entrega acumulada con IA cae por debajo de E0 (si ocurre).
+  \item Confianza y comprensión al final del horizonte.
+\end{itemize}
+
+\subsection{Experimentos}
+\begin{enumerate}
+  \item \textbf{Corrida determinística} de E0 a E6 y comparación de los indicadores.
+  \item \textbf{Sensibilidad univariada} de $\dIA$, $\tau_K$, $\kappa$, $g$ y $f$ ($\pm 50\,\%$) y de la forma de $E_D$ (tabla frente a elasticidad de He et al.), para ver cuáles cambian la conclusión.
+  \item \textbf{Monte Carlo} (200 corridas, distribuciones uniformes en los rangos de la tabla~\ref{tab:rangos}) para obtener bandas de confianza del 90\,\% de la duración de los proyectos.
+  \item \textbf{Barrido de política}: $f$ de 0\,\% a 30\,\% en pasos de 5\,\% para encontrar el presupuesto de refactorización que maximiza la entrega acumulada a 104 semanas.
+\end{enumerate}
+
+\textbf{Criterio de decisión.} H1 se acepta si en E1 la entrega acumulada supera a E0 en las primeras 26 semanas y queda por debajo antes de la semana 104 en la mayoría de corridas Monte Carlo; H2, si la duración crece de un proyecto al siguiente en E1 y no en E0.
+
+% ==================================================================
+\section{Marco metodológico}
+% ==================================================================
+
+La investigación es cuantitativa, de alcance explicativo, con diseño documental y de minería de repositorios (datos secundarios) y experimentación por simulación. No usa encuestas ni entrevistas propias: todos los datos provienen de literatura revisada por pares, informes técnicos de organizaciones reconocidas, datasets públicos y repositorios abiertos de GitHub. Sigue el proceso de modelado de dinámica de sistemas de Sterman: problema, hipótesis dinámica, formulación, validación y políticas.
+
+\subsection{Fases}
+\begin{enumerate}
+  \item \textbf{Articulación del problema.} Definir el comportamiento de referencia: velocidad que sube al adoptar IA y luego se estanca o cae; horizonte de 104 semanas desde octubre de 2025.
+  \item \textbf{Hipótesis dinámica.} Construir el diagrama causal (sección~3) y sustentar cada relación con al menos una fuente publicada.
+  \item \textbf{Formulación.} Pasar el diagrama a stocks y flujos en Vensim PLE (gratuito para uso académico) o PySD en Python (sección~4).
+  \item \textbf{Recolección de datos y calibración.} Literatura, datasets públicos y métricas de repositorios de GitHub (secciones~\ref{sec:fuentes} y~\ref{sec:justificacion}).
+  \item \textbf{Validación.} Pruebas estructurales y de comportamiento (sección~\ref{sec:validacion}).
+  \item \textbf{Diseño y evaluación de políticas.} Correr los escenarios E0--E6 y los experimentos de la sección~5.
+\end{enumerate}
+
+\subsection{Fuentes de datos}\label{sec:fuentes}
+
+La tabla indica qué parámetro calibra cada fuente en la versión 3. El cálculo de cada valor está en la sección~\ref{sec:justificacion}.
+
+\begin{xltabular}{\textwidth}{L{4.4cm}YL{3.2cm}}
+\caption{Fuentes de datos y parámetros que calibran (V3).}\\
+\toprule
+\textbf{Fuente} & \textbf{Qué aporta} & \textbf{Calibra}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Fuente} & \textbf{Qué aporta} & \textbf{Calibra}\\
+\midrule
+\endhead
+Literatura revisada por pares (ensayos aleatorizados y estudios causales, sección~\ref{sec:catalogo}) & Magnitudes de velocidad, calidad del código, comprensión, revisión y costo de la deuda & $g$ (Cui et al.), $E_D$ (Besker et al., He et al.), $\mu$ y $U$ (Anthropic), $r_0$ (Boehm y Basili)\\
+Datasets públicos (AIDev, microdatos de Stack Overflow 2025, paquetes de replicación de He et al.\ y Agarwal et al.) & Tasa de aceptación de PRs de agentes, adopción y confianza agregada, curvas de velocidad y calidad mes a mes & Cota de $K_0$, $\gamma$, comportamiento de referencia y forma de $E_D$\\
+Minería de repositorios de GitHub (API + SonarQube) & Churn a 2 semanas, duplicación, razón de deuda, commits de refactorización y tiempo de ciclo de PR, antes y después de adoptar agentes & $D_0$ (razón de deuda), $\delta_h$, $\dIA$, $f$\\
+Informes técnicos y benchmarks (DORA, METR, GitClear, Stripe, Sonar, LinearB, CodeRabbit, SWE-bench Pro) & Órdenes de magnitud y tendencias por año: adopción, código generado por IA, productividad por desarrollador, defectos por PR, capacidad de los modelos & $p_0$, $a(0)$ y $K_0$, $a_{\max}$, $\dIA/\delta_h$, curva de $M$, $\beta$, $I(0)$\\
+Guías y normas de práctica (Scrum Guide, documentación de SonarQube) & Tamaño típico de equipo y escala de calificación de la deuda & $N$, $D_0$ y puntos de $E_D$\\
+\bottomrule
+\end{xltabular}
+
+Para la minería se toman repositorios públicos con adopción de agentes identificable (listados en AIDev o con marcas en commits como \texttt{Co-Authored-By: Claude} o ramas \texttt{codex/}) y un grupo control sin agentes emparejado por lenguaje, tamaño y actividad. El Geoportal SIMAC puede sumarse como caso si su repositorio es público.
+
+\subsection{Cómo se prueba cada hipótesis y objetivo}\label{sec:prueba}
+
+Cada hipótesis y objetivo tiene evidencia secundaria que la sustenta y una prueba concreta en el modelo; ninguno depende de datos levantados por el equipo.
+
+{\small
+\begin{xltabular}{\textwidth}{L{3.4cm}YL{4.6cm}}
+\caption{Trazabilidad de hipótesis y objetivos.}\\
+\toprule
+\textbf{Hipótesis u objetivo} & \textbf{Evidencia secundaria} & \textbf{Prueba en el modelo}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Hipótesis u objetivo} & \textbf{Evidencia secundaria} & \textbf{Prueba en el modelo}\\
+\midrule
+\endhead
+H1 Ganancia inicial y caída posterior & He et al.\ (2026): velocidad transitoria y deuda persistente que frena la velocidad; Agarwal et al.\ (2026); METR (2025) & En E1 la entrega acumulada supera a E0 al inicio y cae por debajo antes de la semana 104\\
+H2 Deuda heredada entre proyectos & Besker et al.\ (2019): la deuda existente obliga a crear deuda nueva; tiempo de ciclo de PR en repositorios analizados mes a mes & La duración crece del proyecto 1 al 4 en E1 y no en E0\\
+H3 Mejor modelo, más confianza, menos revisión & Stack Overflow 2024--2026, DORA 2024--2025 y Sonar 2026--2027 (adopción sube más rápido que la confianza declarada); Anthropic (2026) sobre comprensión & Comparación de E4 y E5 contra E1\\
+H4 Políticas de control & DORA 2024--2025 (pruebas robustas y lotes pequeños amplifican el beneficio de la IA); GitClear (caída de la refactorización); Boehm y Basili (2001) sobre revisiones & E2, E3 y E6 contra E1; barrido de $f$\\
+O1 Sistema único & Sterman (2000); Abdel-Hamid y Madnick (1991) & Frontera, niveles y flujos (sección~2)\\
+O2 Medir impacto & He et al., Cui et al., METR, AIDev, CodeRabbit & Indicadores de salida (sección~5.1)\\
+O3 Relaciones causales & Al menos una fuente por flecha del diagrama & Tabla~\ref{tab:enlaces}\\
+O4 Bucles & He et al.\ (2026): la peor calidad reduce la velocidad futura (B1) & Análisis de dominancia de bucles en el tiempo\\
+O5 Medidas de equilibrio & DORA 2025 (capacidades que amplifican el impacto de la IA) & Escenarios E2, E3, E6 y barrido de $f$\\
+O6 Modelo validado & Barlas (1996); series observadas de $a$ (Sonar) y $M$ (SWE-bench Pro) & Pruebas de la sección~\ref{sec:validacion}, curva mes a mes de He et al.\ y primer año simulado contra datos\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Validación del modelo}\label{sec:validacion}
+
+\begin{xltabular}{\textwidth}{L{4.4cm}Y}
+\caption{Pruebas de validación.}\\
+\toprule
+\textbf{Prueba} & \textbf{Qué se verifica}\\
+\midrule
+Consistencia dimensional & Todas las ecuaciones cierran en unidades (tabla~\ref{tab:dim})\\
+Equilibrio inicial & En E0, $\Gen(0) \approx \Pago(0)$ y $P(0) = 1$ (sección~\ref{sec:comprobacion})\\
+Condiciones extremas & Con $a = 0$ el modelo reproduce E0; con $N = 0$ no hay desarrollo ni deuda nueva\\
+Verificación de estructura & Cada relación del diagrama causal corresponde a un término de las ecuaciones y está respaldada por al menos una fuente publicada (tabla~\ref{tab:enlaces})\\
+Reproducción de comportamiento & (1) En E1, $a$ pasa de $0{,}42$ a cerca de $0{,}65$ en 48 semanas, como en Sonar 2026--2027; (2) E1 muestra ganancia inicial y luego pérdida de velocidad, como en la curva mes a mes de He et al.\ (2026) y de los repositorios analizados\\
+Sensibilidad & Las conclusiones de H1--H4 no se invierten con $\pm 50\,\%$ en los parámetros inciertos ni al cambiar la forma de $E_D$\\
+Error de integración & Resultados iguales con $\Delta t = 0{,}25$ y $0{,}125$ semanas\\
+\bottomrule
+\end{xltabular}
+
+\subsection{Instrumentos y calidad de las fuentes}
+\begin{itemize}
+  \item \textbf{Protocolo de revisión de literatura:} búsquedas en arXiv, ACM Digital Library, IEEE Xplore y Google Scholar, periodo 2021--2026, con cadenas como \texttt{"AI coding agents" AND ("technical debt" OR "code quality" OR "productivity")}. Se incluyen estudios con método explícito y datos verificables.
+  \item \textbf{Jerarquía de evidencia:} ensayos aleatorizados y estudios causales con repositorios, luego encuestas grandes con microdatos públicos, luego informes de proveedores (solo como orden de magnitud). Blogs y notas de prensa no se usan para calibrar.
+  \item \textbf{Minería de repositorios:} script en Python (PyGithub y pandas) para extraer commits y PR, y SonarQube Community para deuda y duplicación. Se exigen al menos 6 meses de historial antes y después de la adopción de agentes.
+  \item \textbf{Ética:} solo datos públicos y agregados; no se identifica a desarrolladores individuales; se respetan las licencias y los límites de la API de GitHub.
+  \item \textbf{Limitación:} los datos secundarios provienen sobre todo de proyectos de código abierto y de otros países; el modelo explica mecanismos, no predice cifras exactas para un equipo concreto.
+\end{itemize}
+
+\subsection{Catálogo de fuentes para calibrar el modelo}\label{sec:catalogo}
+
+La fuente más cercana al modelo es He et al.\ (MSR 2026): mide en repositorios reales que la velocidad sube y se disipa en 2 meses mientras la deuda persiste y luego frena la velocidad, que es exactamente el bucle B1. Se priorizan ensayos aleatorizados, estudios causales con repositorios y encuestas grandes; los informes de proveedores (GitClear, Stripe, Sonar, LinearB, CodeRabbit) se usan solo como orden de magnitud.
+
+{\small
+\begin{xltabular}{\textwidth}{L{3.3cm}L{3.3cm}YL{2.4cm}}
+\caption{Catálogo de fuentes.}\\
+\toprule
+\textbf{Fuente} & \textbf{Tipo y tamaño} & \textbf{Dato clave} & \textbf{Calibra}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Fuente} & \textbf{Tipo y tamaño} & \textbf{Dato clave} & \textbf{Calibra}\\
+\midrule
+\endhead
+\href{https://arxiv.org/abs/2511.04427}{He et al.\ (2026), Cursor en GitHub} & Diferencias en diferencias, repositorios con grupo control (MSR 2026) & Aumento de 3 a 5 veces en líneas el primer mes que desaparece a los 2 meses; advertencias de análisis estático +30\,\% y complejidad +41\,\% persistentes; elasticidad de la productividad respecto a la complejidad de $-0{,}72$ & Forma alternativa de $E_D$, $\tau_K$, comportamiento de referencia\\
+\href{https://arxiv.org/abs/2601.13597}{Agarwal, He y Vasilescu (2026), agentes autónomos} & Diferencias en diferencias con el dataset AIDev; paquete de replicación en \href{https://github.com/shyamagarwal13/agentic-coding-impact}{GitHub} & La ganancia de velocidad grande solo ocurre cuando el agente es la primera herramienta de IA del proyecto; rendimientos decrecientes & Forma de la curva de adopción\\
+\href{https://github.com/SAILResearch/AI_Teammates_in_SE3}{AIDev (Li et al., 2025)} & Dataset abierto: 932.791 PRs de Codex, Devin, Copilot, Cursor y Claude Code (\href{https://www.themoonlight.io/review/aidev-studying-ai-coding-agents-on-github}{fuente}) & Tasa de aceptación de PRs de agentes entre 35\,\% y 64\,\% frente a cerca de 77\,\% en humanos (\href{https://api.emergentmind.com/topics/aidev-dataset}{fuente}) & Contraste de $\dIA$ y de $r$\\
+\href{https://demirermert.github.io/Papers/Demirer_AI_productivity.pdf}{Cui et al.\ (2025), Microsoft, Accenture y una Fortune 100} & 3 ensayos aleatorizados de campo, 4.867 desarrolladores & +26,08\,\% de PRs completados por semana (\href{https://www.infoq.com/news/2024/09/copilot-developer-productivity}{resumen}) & $g$\\
+\href{https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/}{METR (2025)} & Ensayo aleatorizado, 16 desarrolladores expertos, 246 tareas & 19\,\% más lentos con IA aunque esperaban ir 24\,\% más rápido & Cota inferior de $g$, $\alpha$\\
+\href{https://www.anthropic.com/research/AI-assistance-coding-skills}{Anthropic (2026), formación de habilidades} & Ensayo aleatorizado, 52 desarrolladores & Prueba de comprensión: cerca de 50\,\% con IA frente a 67\,\% sin IA; mayor brecha en depuración (\href{https://www.infoq.com/news/2026/02/ai-coding-skill-formation}{fuente}) & $\mu$, cota inferior de $U(0)$\\
+\href{https://survey.stackoverflow.co/2025/}{Stack Overflow Developer Survey 2025} y 2026 & Encuestas de casi 50.000 (2025) y 30.903 (2026) personas & 2025: 33\,\% confía en la precisión y 46\,\% desconfía; 2026: 48\,\% confía cuando puede verificar y cerca de 7\,\% para decisiones importantes (\href{https://www.theregister.com/a/5301662}{fuente}) & Cota inferior de $K_0$, $\gamma$\\
+\href{https://blog.google/technology/developers/dora-report-2025/}{DORA 2025} & Encuesta global, casi 5.000 profesionales & 90\,\% de adopción; 24\,\% confía ``mucho'' o ``muchísimo'' y 30\,\% ``poco'' o ``nada'' & $a_{\max}$, cota superior de $K_0$\\
+\href{https://www.sonarsource.com/blog/state-of-code-developer-survey-report-the-current-reality-of-ai-coding/}{Sonar, State of Code 2026} y \href{https://www.sonarsource.com/blog/state-of-code-developer-survey-report-2027/}{2027} & Encuestas a 1.149 (oct.\ 2025) y 1.026 (sep.\ 2026) desarrolladores (proveedor) & 42\,\% del código confirmado es generado o asistido por IA en 2025 y 65\,\% en 2026; 48\,\% siempre verifica antes de confirmar & $a(0)$, $K_0$, $\beta$, cobertura de revisión\\
+\href{https://linearb.io/engineering-benchmarks/}{LinearB, Benchmarks 2025 y 2026} & 8,1 millones de PRs de 4.813 equipos (2026) (proveedor) & Fusiones por desarrollador y semana: 1,2 a 2 en la franja ``buena'' de 2026 (\href{https://linearb.helpdocs.io/article/d2v8kqzxzd-metrics-community-benchmarks}{1,5 a 2} en la de 2025) & $p_0$\\
+\href{https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report}{CodeRabbit (2025)} & 470 PRs de código abierto, 320 coescritos con IA (proveedor) & 10,83 problemas por PR con IA frente a 6,45 en PR humanos (1,7 veces); 1,4 veces más problemas críticos & $\dIA/\delta_h$\\
+\href{https://arxiv.org/abs/2509.16941}{SWE-bench Pro (Scale AI)} & Benchmark de 1.865 tareas largas de 41 repositorios & 23,3\,\% (sep.\ 2025), 43,7\,\% con SWE-Agent y Claude Sonnet 4.5 (\href{https://scaleapi.github.io/SWE-bench_Pro-os}{fuente}) y 61,5\,\% en el tablero estandarizado de sep.\ 2026 (\href{https://www.morphllm.com/swe-bench-pro}{fuente}) & Curva de $M$\\
+\href{https://metr.org/blog/2026-01-29-time-horizon-1-1/}{METR, Time Horizon 1.1 (2026)} & Benchmark de 228 tareas con tiempo humano medido & Duplicación del horizonte cada 131 días desde 2023 y cada 89 días desde 2024, frente a 7 meses en 2019--2025 & Velocidad de $M$ en E4\\
+\href{https://condor.depaul.edu/dmumaugh/readings/handouts/SE425/J81.pdf}{Boehm y Basili (2001)} & Síntesis de evidencia empírica (IEEE Computer) & Las revisiones de pares detectan el 60\,\% de los defectos; las revisiones por perspectivas, 35\,\% más & $r_0$, piso de E2\\
+\href{https://research.chalmers.se/en/publication/511450}{Besker, Martini y Bosch (2019)} & Estudio longitudinal, 43 desarrolladores + 16 entrevistas (Journal of Systems and Software) & 23\,\% del tiempo se pierde por deuda técnica, y la deuda existente obliga a crear deuda nueva & $E_D(D_0/B_0)$, refuerza R2\\
+\href{https://www.i-programmer.info/news/105-artificial-intelligence/17871-gitclear-reveals-ais-negative-impact-on-code-quality.html}{GitClear (2025)} & 211 millones de líneas modificadas 2020--2024 (proveedor) & Más duplicación y churn, menos refactorización & Rango de $f$\\
+\href{https://stripe.com/files/reports/the-developer-coefficient.pdf}{Stripe, Developer Coefficient} & Encuesta a cerca de 1.500 desarrolladores y líderes (proveedor) & 13,5 de 41,1 horas semanales en deuda técnica y 3,8 en código malo (\href{https://lsvp.com/stories/the-developer-productivity-manifesto-part-3-leaving-software-on-the-table}{fuente}) & Puntos altos de $E_D$\\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Datos crudos descargables} para trabajar en Python: microdatos de Stack Overflow 2025 (CSV), AIDev (Hugging Face y Zenodo), el conjunto público de SWE-bench Pro (Hugging Face) y los paquetes de replicación de He et al.\ y Agarwal et al. Con ellos se puede reproducir la curva de velocidad y calidad mes a mes y usarla como comportamiento de referencia en la validación (sección~\ref{sec:validacion}).
+
+\textbf{Rangos para sensibilidad y Monte Carlo:} están en la tabla~\ref{tab:rangos} (sección~\ref{sec:rangos}). Reemplazan los rangos sugeridos de la versión 2.
+
+Antes de citar un número en el informe final, verifiquen la cifra en el artículo original: varias filas enlazan un resumen secundario además del estudio.
+
+% ==================================================================
+\section{Justificación de los valores iniciales}\label{sec:justificacion}
+% ==================================================================
+
+Esta sección explica de dónde sale cada valor de la versión 3. Los datos se buscaron el 28 de noviembre de 2026, partiendo de las fuentes de la sección~\ref{sec:fuentes}.
+
+\subsection{Criterios}
+
+Cada valor tiene uno de cinco tipos de respaldo, de más fuerte a más débil:
+
+\begin{description}[leftmargin=1.2em,style=nextline]
+  \item[Dato directo (DD).] La cifra sale tal cual de una fuente.
+  \item[Derivado (DV).] Se calcula con una o más cifras publicadas; el cálculo se muestra.
+  \item[Equilibrio (EQ).] Se fija para que el escenario sin IA arranque en estado estacionario, práctica estándar de la dinámica de sistemas (Sterman, 2000). Evita que el modelo se mueva solo por una condición inicial desbalanceada.
+  \item[Calibrado (CB).] Se ajusta en simulación para que el modelo reproduzca una serie observada.
+  \item[Supuesto (SP).] No hay dato directo; el valor se apoya en la dirección que reporta la literatura y entra al análisis de sensibilidad con rango amplio.
+\end{description}
+
+\textbf{Instante inicial.} Se fija $t = 0$ en octubre de 2025 porque para esa fecha hay datos de adopción (Sonar 2026, trabajo de campo de octubre de 2025), confianza (Stack Overflow 2025, DORA 2025) y capacidad de los modelos (SWE-bench Pro). Además, el primer año simulado (hasta septiembre de 2026) ya tiene datos observados con los que contrastar el modelo: la adopción medida por Sonar 2027 y el avance de SWE-bench Pro.
+
+\subsection{Tabla de valores: versión 2 frente a versión 3}
+
+{\small
+\begin{xltabular}{\textwidth}{L{2.4cm}L{1.3cm}L{1.3cm}L{0.8cm}Y}
+\caption{Valores iniciales, tipo de respaldo y fuente.}\label{tab:valores}\\
+\toprule
+\textbf{Variable} & \textbf{V2} & \textbf{V3} & \textbf{Tipo} & \textbf{Justificación}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Variable} & \textbf{V2} & \textbf{V3} & \textbf{Tipo} & \textbf{Justificación}\\
+\midrule
+\endhead
+$N$ & 6 & 6 & DD & La \href{https://scrumguides.org/scrum-guide.html}{Scrum Guide 2020} fija equipos de 10 personas o menos, incluidos el Product Owner y el Scrum Master; 6 desarrolladores cabe en ese tamaño.\\
+$p_0$ & 2 & 2 & DV & LinearB: 1,5 a 2 fusiones por desarrollador y semana en la franja ``buena''. Ese dato ya incluye la fricción de la deuda: $p_0 = 1{,}54 / E_D(0{,}1) = 1{,}54/0{,}77 = 2{,}0$.\\
+$f$ & 5\,\% & 10\,\% & DV & Piso del rango de McKinsey (10--20\,\% del presupuesto de producto nuevo se desvía a la deuda) y nivel de refactorización de GitClear en 2024 (menos de 10\,\% de código movido). E3 usa el techo, 20\,\%.\\
+$B_0$ & 300 & 216 & EQ & Capacidad sin IA de 26 semanas: $6 \times 2 \times 0{,}9 \times 0{,}77 \times 26 = 216$. Así $P(0) = 1$ en E0: el plazo es alcanzable sin IA, y la ventaja o desventaja de la IA se ve en la duración.\\
+$D_0$ & 20 & 22 & DV & $D_0/B_0 = 0{,}10$, el límite superior de la calificación B de SonarQube (razón de deuda de 6--10\,\%, \href{https://docs.sonarsource.com/sonarqube/9.7/user-guide/metric-definitions}{documentación}): una base de código típica, ni limpia ni crítica.\\
+$E_D$ & $1 \to 0{,}5$ & 5 puntos & DV & $E_D(0{,}1) = 0{,}77$ por el 23\,\% de tiempo perdido (Besker et al.); $E_D(0{,}2) = 0{,}67$ por el 33\,\% de Stripe (13,5/41,1 h); $E_D(0{,}5) = 0{,}58$ por el 42\,\% de Stripe con código malo (17,3/41,1 h); piso de $0{,}5$ de la V2. La asignación de los puntos de Stripe a $D/B_0 = 0{,}2$ y $0{,}5$ (límites de las calificaciones C y D) es un supuesto.\\
+$K(0)$ & 0,3 & 0,47 & DV & $K_0 = a(0)/a_{\max} = 0{,}42/0{,}9$. Queda entre la confianza declarada (33\,\%, Stack Overflow 2025) y el 70\,\% que confía al menos ``algo'' en la IA (DORA 2025), y cerca del 52\,\% que no siempre verifica el código de IA (Sonar 2026).\\
+$a(0)$ & 0,27 & 0,42 & DD & Sonar 2026: el 42\,\% del código confirmado es generado o asistido por IA (octubre de 2025).\\
+$a_{\max}$ & 0,9 & 0,9 & DD & DORA 2025: 90\,\% de adopción. Sonar 2027 ya reporta 65\,\% del código, así que el techo debe estar por encima.\\
+$U(0)$ & 0,8 & 0,90 & DV / SP & Cota inferior 0,67: puntaje sin IA en el ensayo de Anthropic, medido sobre una biblioteca recién aprendida. El equipo conoce su propia base de código, escrita en su mayoría sin IA (6\,\% de código con IA en 2023, según Sonar), así que se toma un valor más alto. Con $U(0) = 0{,}9$ el escenario E0 arranca casi en equilibrio.\\
+$M(0)$ & 0,5 & 0,44 & DD & SWE-bench Pro, conjunto público: 43,7\,\% con SWE-Agent y Claude Sonnet 4.5 (finales de 2025). $M$ se interpreta como la fracción de tareas reales de ingeniería que el agente resuelve solo.\\
+$M(48)$ & -- & 0,61 & DD & 61,5\,\% en el tablero estandarizado de Scale (septiembre de 2026). Con $M(0)$, fija la pendiente de la curva S.\\
+$M_\infty$ & 0,9 & 0,9 & SP & Los puntajes reportados por los fabricantes rondan el 80\,\% a mediados de 2026 y el benchmark se acerca a la saturación; 0,9 deja margen.\\
+$g$ & 0,8 & 1,4 & DV & Ganancia inicial $g\,a(0)\,M(0) = 0{,}26$ (Cui et al.: +26\,\% de PRs por semana): $g = 0{,}26/(0{,}42 \times 0{,}44) = 1{,}4$. Con $a = 0{,}9$ y $M = 0{,}76$ el multiplicador llega a 1,96, en línea con equipos que casi duplicaron su ritmo de fusión según LinearB 2026.\\
+$r_0$ & -- & 0,6 & DD & Boehm y Basili (2001): las revisiones de pares detectan el 60\,\% de los defectos.\\
+$\kappa$ & a calibrar & 0,3 & SP & Más confianza, menos verificación (Sonar 2026; Perry et al., 2023). Con $\kappa = 0{,}3$, $r(0) = 0{,}6 \times 0{,}9 \times (1 - 0{,}3 \times 0{,}47) = 0{,}46$, dentro del rango 0,29--0,60 que da multiplicar el 60\,\% de Boehm por la cobertura de verificación de Sonar (48\,\% a 100\,\%).\\
+$\delta_h$ & 0,05 & 0,21 & EQ & En E0, $\Gen = \Pago$ exige $\delta_h\,(1 - r(0)) = f/(1-f)$, de donde $\delta_h = 0{,}111/0{,}536 = 0{,}21$.\\
+$\dIA$ & 0,35 & 0,64 & DV & CodeRabbit: 1,7 veces más problemas por PR con IA. Se impone $\dIA\,(1 - M(0)) = 1{,}7\,\delta_h$, de donde $\dIA = 1{,}7 \times 0{,}21 / 0{,}56 = 0{,}64$. A medida que $M$ sube, la deuda por tarea con IA baja (H3).\\
+$\eta$ & a calibrar & 0,0085 & DV & $I(0) = 0{,}10$, la tasa de fallo de cambios del grupo medio de DORA 2024: $\eta = 0{,}10/(22 \times 0{,}536)$.\\
+$\tau_K$ & 8 & 8 & DV & He et al.: la ganancia de velocidad se disipa en unos 2 meses, que es el tiempo en que el equipo alcanza a ver el cambio.\\
+$\lambda$ & 0,05 & 0,05 & DV & $1/\lambda = 20$ semanas (unos 4,6 meses). GitLab: el 44\,\% de las organizaciones tarda más de 2 meses en incorporar a un desarrollador; Ju et al.\ (2021, Microsoft): los desarrolladores nuevos tardan meses en ser productivos.\\
+$\mu$ & 0,04 & 0,017 & CB & Con $a = 0{,}9$ y $r = 0{,}4$ durante 26 semanas, $U$ baja 17 puntos (de 0,90 a 0,73), la brecha del ensayo de Anthropic.\\
+$\alpha$ & a calibrar & 0,5 & SP & Con la ganancia inicial de 26\,\%, $K^{*}$ sube 0,13. METR (2025) muestra que la velocidad percibida pesa en la confianza incluso cuando es errónea.\\
+$\beta$ & a calibrar & 0,7 & CB & Con este valor, $a$ pasa de 0,42 a 0,65 en la semana 48 de E1, como Sonar entre octubre de 2025 y septiembre de 2026.\\
+$\gamma$ & a calibrar & 1,0 & SP & Pasar del grupo medio (10\,\% de fallos) al alto (20\,\%) baja $K^{*}$ en 0,10, el mismo orden que la caída de la confianza declarada en Stack Overflow entre 2024 y 2025 (de 43\,\% a 33\,\%).\\
+$E_P$ & $1 \to 0{,}4$ & 3 puntos & SP & Kuutila et al.\ (2020), revisión sistemática de 88 estudios: la mayoría reporta menos calidad con presión de plazo. Los puntos ($P = 1{,}5 \to 0{,}7$; $P \ge 2 \to 0{,}4$) son supuestos.\\
+Piso de $r$ en E2 & 0,7 & 0,7 & DV & Entre el 60\,\% de una revisión normal y el 81\,\% de una revisión por perspectivas ($0{,}6 \times 1{,}35$, Boehm y Basili): exige una revisión estructurada.\\
+$\kappa$ en E5 & alto & 0,6 & SP & El doble del valor base.\\
+Velocidad de $M$ en E4 & 0,9 en 52 sem. & $\times 2$ & DV & METR: la duplicación del horizonte de tareas pasó de unos 7 meses a 89--131 días; avanzar la curva al doble de velocidad cubre ese cambio.\\
+\bottomrule
+\end{xltabular}
+}
+
+El valor de $a(0)$ en la V2 ($0{,}9 \times 0{,}3 = 0{,}27$) no se declaraba; se incluye para mostrar el cambio.
+
+\subsection{Por qué cambiaron los valores principales}
+
+\textbf{Productividad, backlog y deuda inicial.} Los tres se definen juntos. LinearB mide fusiones reales por desarrollador, que ya traen la fricción de la deuda existente; por eso $p_0$ es la productividad sin deuda y se obtiene dividiendo el dato observado por $E_D(D_0/B_0)$. La deuda inicial se ancla a la escala de SonarQube y el efecto de esa deuda al 23\,\% de Besker et al. El backlog de 300 tareas de la V2 no era alcanzable en 26 semanas ni siquiera sin deuda ($6 \times 2 \times 0{,}95 \times 26 = 296$); con 216, el plazo de cada proyecto es exacto para el equipo sin IA.
+
+\textbf{Adopción y confianza.} En la V2, $a(0) = 0{,}27$ quedaba por debajo de lo observado. Sonar reporta 42\,\% del código hecho con IA en octubre de 2025 y 65\,\% en septiembre de 2026, mientras la confianza declarada bajaba (Stack Overflow, de 43\,\% en 2024 a 33\,\% en 2025). Como $a = a_{\max} K$, si $K$ fuera la confianza declarada la adopción tendría que bajar. Por eso en la V3 $K$ es confianza operativa: lo que el equipo delega sin verificar. La confianza declarada queda como cota inferior y como dato para contrastar $\gamma$.
+
+\textbf{Capacidad del modelo.} La V2 tenía una curva sin anclas. La V3 usa SWE-bench Pro porque mide tareas largas en repositorios activos y resiste la contaminación de datos de entrenamiento, mientras SWE-bench Verified ya está saturado (más de 70\,\% desde 2025). Los puntajes de distintos andamiajes (SWE-Agent y el estándar de Scale) no son idénticos; la curva es un orden de magnitud, no una medición exacta.
+
+\textbf{Deuda por tarea.} La V2 suponía que una tarea con IA genera 7 veces más deuda que una manual ($0{,}35/0{,}05$). La evidencia por PR es de 1,4 a 1,75 veces (CodeRabbit, según la categoría), con aumentos persistentes de 30\,\% en advertencias y 41\,\% en complejidad (He et al.). La V3 usa 1,7 al inicio. Ese factor baja con $M$: con $M = 0{,}76$ una tarea con IA genera menos deuda que una manual antes de revisión. Esto es justo lo que H3 pone a prueba, porque la confianza sube y la revisión baja al mismo tiempo.
+
+\textbf{Revisión y comprensión.} La V2 no fijaba $r_0$. La V3 lo ancla al 60\,\% de Boehm y Basili y deriva $r(0)$ con la cobertura de verificación de Sonar. La erosión $\mu$ se recalibró: con el valor de la V2 ($0{,}04$), la comprensión caía 36 puntos en 26 semanas de uso intensivo, el doble de la brecha medida por Anthropic.
+
+\subsection{Rangos para sensibilidad y Monte Carlo}\label{sec:rangos}
+
+{\small
+\begin{xltabular}{\textwidth}{L{2.4cm}L{2cm}L{2.6cm}Y}
+\caption{Rangos de los parámetros inciertos.}\label{tab:rangos}\\
+\toprule
+\textbf{Parámetro} & \textbf{Base} & \textbf{Rango} & \textbf{Origen del rango}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Parámetro} & \textbf{Base} & \textbf{Rango} & \textbf{Origen del rango}\\
+\midrule
+\endhead
+$g$ & 1,4 & $-0{,}86$ a $2{,}5$ & Ganancia inicial de $-16\,\%$ (METR: $1/1{,}19$) a $+46\,\%$ (límite superior del intervalo de 95\,\% de Cui et al.: $26{,}08 \pm 1{,}96 \times 10{,}3$)\\
+$p_0$ & 2 & 1,6 a 2,6 & Franja ``buena'' de LinearB (1,2 a 2 fusiones) dividida por 0,77\\
+$D_0$ & 22 & 11 a 43 & Razón de deuda de 5\,\% (calificación A) a 20\,\% (calificación C)\\
+$E_D$ (forma) & tabla & tabla o elasticidad & Tabla de esta sección frente a $E_D = 0{,}77\,(x/0{,}1)^{-0{,}72}$ para $x > 0{,}1$ (He et al.)\\
+$K(0)$ & 0,47 & 0,33 a 0,55 & Confianza declarada (Stack Overflow 2025) a no verificación (Sonar 2026)\\
+$a_{\max}$ & 0,9 & 0,8 a 1,0 & Adopción de DORA 2025 y techo lógico\\
+$\dIA/\delta_h$ inicial & 1,7 & 1,3 a 1,75 & Advertencias de He et al.\ (+30\,\%) a errores de lógica de CodeRabbit (1,75 veces)\\
+$r_0$ & 0,6 & 0,45 a 0,81 & Revisión parcial a revisión por perspectivas (Boehm y Basili)\\
+$\kappa$ & 0,3 & 0,15 a 0,6 & Supuesto; el techo es el valor de E5\\
+$f$ & 0,10 & 0,04 a 0,25 & Código movido de GitClear en 2026 (3,8\,\%) a 2021 (25\,\%)\\
+$U(0)$ & 0,90 & 0,67 a 1,0 & Puntaje sin IA de Anthropic a comprensión plena\\
+$\tau_K$ & 8 & 4 a 26 semanas & Disipación de la ganancia (He et al.) a un ciclo semestral de evaluación\\
+$\lambda$ & 0,05 & 0,03 a 0,12 & Incorporación de 2 a 8 meses (GitLab; Ju et al.)\\
+$\mu$ & 0,017 & 0,009 a 0,034 & $\pm 50\,\%$ del valor calibrado\\
+$\alpha,\ \gamma$ & 0,5; 1,0 & $\pm 50\,\%$ & Supuestos\\
+$\beta$ & 0,7 & 0,5 a 0,8 & Valores que dejan $a(48)$ entre 0,57 y 0,69\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Comprobación preliminar de consistencia}\label{sec:comprobacion}
+
+Para verificar que los valores son coherentes entre sí se programaron las ecuaciones de la sección~4 en Python (Euler, $\Delta t = 0{,}25$). No es la calibración de la fase 4; solo revisa que el modelo arranque bien y que sus resultados tengan sentido.
+
+\begin{itemize}
+  \item \textbf{Equilibrio de E0.} En $t = 0$, $\Gen = 0{,}94$ y $\Pago = 0{,}92$ tareas/semana (diferencia de 1,4\,\%), $P = 1{,}00$ y la tasa de desarrollo es 8,30 tareas/semana. E0 termina sus cuatro proyectos en 24 a 26 semanas.
+  \item \textbf{Arranque de E1.} La tasa de desarrollo sube a 10,46 tareas/semana (+26\,\%) y la generación de deuda a 1,53 (1,6 veces E0).
+  \item \textbf{Reproducción de la adopción.} Con $\beta = 0{,}7$, $a$ vale 0,65 en la semana 48, igual al dato de Sonar 2027.
+\end{itemize}
+
+\begin{xltabular}{\textwidth}{L{3.6cm}L{4.4cm}L{1.6cm}L{1.6cm}Y}
+\caption{Resultados preliminares por escenario (tabla $E_D$ base).}\label{tab:prelim}\\
+\toprule
+\textbf{Escenario} & \textbf{Duración proyectos 1--4 (semanas)} & \textbf{Deuda pico} & \textbf{Deuda sem.\ 104} & \textbf{$U$ sem.\ 104}\\
+\midrule
+E0 Sin IA & 26; 25,8; 25; 24 & 22 & 12 & 1,00\\
+E1 Adopción libre & 19,5; 20,5; 20; 19,5 & 65 & 60 & 0,77\\
+E2 Revisión obligatoria & 18,3; 16; 13,5; 11,8 & 24 & 0 & 0,80\\
+E3 Refactorización 20\,\% & 20; 16; 13,8; 13,3 & 22 & 0 & 0,61\\
+E4 Mejora acelerada & 19; 18,3; 17,3; 16,5 & 49 & 40 & 0,67\\
+E5 Mejora sin control & 19,5; 19,5; 18,5; 18,3 & 64 & 58 & 0,72\\
+E6 Política combinada & 17,8; 13,3; 12,5; 12 & 22 & 0 & 0,77\\
+\bottomrule
+\end{xltabular}
+
+\textbf{Lectura.} Con la tabla $E_D$ base, E1 es más rápido que E0 en los cuatro proyectos aunque su deuda casi se triplica (de 22 a 60): la ganancia de la IA, que crece con $M$, compensa la fricción. H1 no aparece con estos valores. Cuando $E_D$ toma la elasticidad de He et al.\ ($-0{,}72$), E1 entrega más hasta la semana 20 (187 frente a 164 tareas), cae por debajo de E0 desde la semana 30 y llega a la semana 104 con 220 tareas pendientes. La forma de $E_D$ decide H1, así que es el primer parámetro a calibrar con el paquete de replicación de He et al. Las direcciones de H3 (E5 acumula más deuda que E4: 58 frente a 40) y de H4 (E2, E3 y E6 eliminan la deuda y acortan los proyectos) sí aparecen ya.
+
+\textbf{Observaciones sobre la estructura} que conviene resolver antes de pasar a Vensim:
+\begin{enumerate}
+  \item Cuando un proyecto termina antes de que llegue el siguiente, $\Des = 0$ y la velocidad percibida $V$ cae, lo que baja $K$ sin que haya pasado nada malo (en E1, $a$ baja de 0,70 a 0,53 entre las semanas 20 y 26). Hay dos arreglos posibles: actualizar $V$ solo mientras $B > 0$, o iniciar el proyecto siguiente cuando termina el anterior.
+  \item En E0 la comprensión sube hacia 1, la revisión mejora y la deuda baja de 22 a 12 en dos años; la línea base mejora sola un poco. Si se quiere una línea base estable, se puede agregar un término de olvido o de crecimiento del código en la ecuación~\eqref{eq:U}.
+\end{enumerate}
+
+\subsection{Limitaciones de los valores}
+
+\begin{itemize}
+  \item Sonar, LinearB, CodeRabbit, GitClear y Stripe venden herramientas relacionadas con lo que miden; sus cifras se usan como orden de magnitud y se contrastan en la minería de repositorios.
+  \item Las cifras de Stack Overflow 2026 y de SWE-bench Pro de septiembre de 2026 se tomaron de prensa especializada y de agregadores, no del informe original.
+  \item Ninguna fuente mide la relación entre confianza y verificación a lo largo del tiempo; $\kappa$, $\alpha$ y $\gamma$ siguen siendo supuestos.
+  \item La asignación de los puntos de Stripe a niveles concretos de $D/B_0$ es un supuesto; por eso la forma de $E_D$ entra completa al análisis de sensibilidad.
+  \item Los modelos y herramientas cambian rápido. La curva de $M$ debe actualizarse con cada nueva lectura del tablero de SWE-bench Pro.
+\end{itemize}
+
+% ==================================================================
+\section{Aplicación de los temas del curso}\label{sec:temas}
+% ==================================================================
+
+Esta sección relaciona el proyecto con los temas del curso de Dinámica de Sistemas tal como están organizados en el \href{https://dinamica-sistemas-asi.pages.dev/}{cuaderno constructivista del curso}: diez módulos (de ``Pensar en sistemas'' a ``Sistemas informáticos'') y treinta problemas del cuaderno. Para cada tema se explica \emph{cómo} se usa en el modelo y \emph{por qué} hace falta. La tabla~\ref{tab:temas} resume dónde aparece cada módulo en el documento.
+
+{\small
+\begin{xltabular}{\textwidth}{L{4.2cm}YL{3.4cm}}
+\caption{Módulos del curso y dónde se aplican.}\label{tab:temas}\\
+\toprule
+\textbf{Módulo del curso} & \textbf{Uso en el proyecto} & \textbf{Dónde}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Módulo del curso} & \textbf{Uso en el proyecto} & \textbf{Dónde}\\
+\midrule
+\endhead
+1. Pensar en sistemas & Equipo y agentes de IA como un solo sistema con propósito, frontera y entorno & Secciones 1 y 2.1\\
+2. Comportamiento dinámico & Hipótesis formuladas como patrones en el tiempo; comportamiento de referencia & Secciones 1, 3, 5 y 7.5\\
+3. Niveles, flujos y parámetros & Seis niveles, siete flujos y parámetros con unidades & Secciones 2.2 a 2.4 y 4\\
+4. Realimentación y causalidad & Diagrama causal con polaridades y siete bucles, cada enlace con mecanismo, ecuación y fuente & Sección 3\\
+5. Diagramas de niveles y flujos & Paso del diagrama causal a ecuaciones de stocks y flujos & Sección 4\\
+6. Tanque hidráulico & Conservación: la deuda solo sale por refactorización & Ecuaciones~\eqref{eq:D} y~\eqref{eq:Dint}\\
+7. Equilibrio y transitorio & E0 inicializado en equilibrio; ajuste de primer orden de $K$ y $U$ & Secciones 4 y 7\\
+8. Simulación con Euler & Forma discreta, $\Delta t = 0{,}25$ y prueba de error de integración & Secciones 4, 6.4 y 7.5\\
+9. Modelos isomorfos & Backlog, deuda y comprensión con la misma estructura de acumulación & Secciones 2 y 4\\
+10. Sistemas informáticos & El backlog de tareas como cola de solicitudes con capacidad de resolución & Secciones 2, 4 y 7\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Módulo 1. Pensar en sistemas}
+
+\textbf{Cómo se aplica.} El curso define un sistema como elementos, relaciones, frontera y propósito. En el proyecto el propósito es la pregunta de investigación; los elementos son el equipo, sus agentes de IA, el backlog, la deuda y la confianza; y la frontera es la tabla de la sección 2.1. Lo endógeno es lo que el modelo explica (deuda, confianza, comprensión, revisión, presión). Lo exógeno entra como dato: la capacidad de los modelos $M$, porque el equipo no la controla, y el tamaño y llegada de los proyectos. Lo excluido queda fuera a propósito: rotación de personal, licencias y cambios de requisitos.
+
+\textbf{Por qué.} El curso insiste en que la frontera es una decisión de modelado que debe servir a la pregunta. Aquí la decisión clave fue meter al equipo y a la IA dentro del mismo sistema (objetivo O1): si la IA quedara en el entorno, la confianza y la revisión serían datos fijos y no podrían cerrar los bucles R1 y B1, que son el centro de las hipótesis.
+
+\subsection{Módulo 2. Comportamiento dinámico}
+
+\textbf{Cómo se aplica.} Las hipótesis se escriben como formas de curvas en el tiempo, no como números sueltos. H1 describe un crecimiento seguido de caída (la entrega con IA supera a E0 y luego queda por debajo); $K$ describe una búsqueda de meta hacia $K^{*}$; la deuda describe una acumulación. El comportamiento de referencia viene de series reales: la curva mes a mes de He et al.\ y la adopción observada por Sonar (sección 7).
+
+\textbf{Por qué.} Como dice el curso, el patrón de una gráfica es una pista sobre la estructura que lo produce. Esto se usó en la comprobación de la sección~\ref{sec:comprobacion}: la oscilación de $a(t)$ entre proyectos no correspondía a ningún mecanismo real y llevó a encontrar que la velocidad percibida cae cuando el backlog se vacía. La curva sirvió para revisar la estructura, no solo para describir resultados.
+
+\subsection{Módulo 3. Niveles, flujos y parámetros}
+
+\textbf{Cómo se aplica.} El modelo distingue seis niveles (tareas, tareas de retrabajo, una velocidad percibida en tareas por semana y dos índices entre 0 y 1), flujos en tareas por semana y parámetros con su propia unidad. La productividad $p_0$, en tareas/(persona$\cdot$semana), cumple el mismo papel que los ``incidentes/(hora$\cdot$analista)'' del ejemplo del curso. En la V3 se fijó además que una tarea es un PR fusionado, para que la unidad se pueda medir en repositorios y en los benchmarks de LinearB.
+
+\textbf{Por qué.} Las unidades son una prueba lógica: no se puede sumar un nivel con un flujo sin multiplicar por un tiempo. Por eso la primera prueba de validación es la consistencia dimensional (sección~\ref{sec:validacion}), y por eso el pago de deuda~\eqref{eq:Pago} divide $D$ entre $\Delta t$ antes de compararlo con una tasa.
+
+\subsection{Módulo 4. Realimentación y causalidad}
+
+\textbf{Cómo se aplica.} El diagrama causal (figura~\ref{fig:causal}) marca la polaridad de cada enlace, y la polaridad de cada bucle sale de contar sus enlaces negativos: un número par da un bucle reforzador y uno impar, compensador. R1 (entusiasmo), R2 (trampa de la presión) y R3 (la deuda frena su pago) son reforzadores; B1 (fricción de la deuda), B2 (la deuda frena su generación), B3 (alarma por incidentes) y B4 (erosión de la comprensión) son compensadores. Cada enlace tiene un mecanismo, el término de la ecuación que lo implementa y una fuente publicada (tabla~\ref{tab:enlaces}, objetivo O3).
+
+\textbf{Por qué.} El curso advierte que una correlación no basta para dibujar un enlace causal. Por eso la jerarquía de evidencia de la sección 6 pone primero los ensayos aleatorizados y los estudios causales con repositorios (Cui et al., METR, He et al.) y usa las encuestas, como DORA, solo como orden de magnitud. También por eso la hipótesis dinámica habla de qué bucle domina en cada etapa y no de que el sistema ``siempre crece'' o ``siempre cae''.
+
+\subsection{Módulo 5. Diagramas de niveles y flujos}
+
+\textbf{Cómo se aplica.} La sección 4 traduce el diagrama causal a niveles, flujos, auxiliares y parámetros: $dD/dt = \Gen - \Pago$, $dB/dt = -\Des + \Proy$, y así con cada nivel. Las auxiliares ($a$, $r$, $E_D$, $P$, $I$, $K^{*}$) no llenan ni vacían ningún nivel: solo regulan los flujos. Por ejemplo, el rigor de revisión $r$ no resta deuda directamente; reduce la generación de deuda en~\eqref{eq:Gen}.
+
+\textbf{Por qué.} El diagrama de niveles y flujos obliga a declarar qué se conserva. Sin él, sería fácil escribir que ``más revisión baja la deuda'' como si $r$ restara tareas del nivel, lo que rompería las unidades y la conservación. También responde la pregunta del curso de si una auxiliar puede aumentar directamente un nivel: en el modelo, no.
+
+\subsection{Módulo 6. Tanque hidráulico}
+
+\textbf{Cómo se aplica.} La deuda técnica funciona como el tanque del curso: entra por $\Gen$ y sale solo por $\Pago$, y su volumen es la acumulación neta de ambos flujos~\eqref{eq:Dint}. Al cerrar un proyecto la deuda no se vacía, igual que el agua no desaparece al cambiar de turno. La razón $D/B_0$ hace un papel parecido al del área del tanque: la misma deuda pesa menos sobre un proyecto grande que sobre uno pequeño.
+
+\textbf{Por qué.} La conservación es la que permite probar H2. Si la deuda se reiniciara con cada proyecto, no podría heredarse; como solo sale por refactorización, el proyecto siguiente arranca con toda la deuda no pagada.
+
+\textbf{Una diferencia con el tanque del curso.} En el tanque la salida crece con el nivel ($q = k\,h$), y por eso el nivel busca un equilibrio $h^{*}$. En la deuda la salida \emph{baja} con el nivel, porque refactorizar código con deuda es más lento, y la entrada también baja en la misma proporción. El nivel de deuda no tiene un equilibrio propio: crece o baja según las políticas, a un ritmo que depende del nivel (sección~\ref{sec:umbral}).
+
+\subsection{Módulo 7. Equilibrio y transitorio}
+
+\textbf{Cómo se aplica.} Tres usos:
+\begin{itemize}
+  \item \textbf{Equilibrio inicial.} E0 parte en equilibrio: $\Gen(0) \approx \Pago(0)$ y $P(0) = 1$. El parámetro $\delta_h$ se obtuvo de la condición de equilibrio, igual que $h^{*} = q_e/k$ en el curso. En ese equilibrio el equipo sigue trabajando: desarrolla 8,3 tareas por semana y paga 0,92 tareas de deuda por semana. Equilibrio es tasa neta cero, no inactividad.
+  \item \textbf{Ajuste de primer orden.} $dK/dt = (K^{*} - K)/\tau_K$ tiene la misma forma que la altura que se acerca a $h^{*}$: $K$ cierra la brecha con su meta con una constante de tiempo de 8 semanas.
+  \item \textbf{Equilibrio de la comprensión.} De~\eqref{eq:U}, $U^{*} = \lambda(1-a) / [\lambda(1-a) + \mu a (1-r)]$. Sin IA ($a = 0$), $U^{*} = 1$; con uso intensivo y poca revisión, $U^{*}$ baja. Esto explica por qué E0 mejora sola un poco (sección~\ref{sec:comprobacion}). En E1 la $U$ simulada sigue a $U^{*}$ con retraso (sección~\ref{sec:comprobaciones}).
+  \item \textbf{Umbral de la deuda.} Igualando $\Gen = \Pago$ se obtiene la condición $\Phi = 1$ con $\Phi = (1-f)\,(1+gaM)\,\delta_{\mathrm{ef}}\,(1-r)/f$. No da un valor de equilibrio de $D$ sino un umbral de política: con $\Phi > 1$ la deuda crece y con $\Phi < 1$ baja (sección~\ref{sec:umbral}).
+\end{itemize}
+
+\textbf{Por qué.} Inicializar en equilibrio es la forma de saber que cualquier cambio en E1--E6 lo causa la IA o la política, y no un arranque desbalanceado. Y la introducción de la IA en $t = 0$ es, en términos del curso, un escalón que saca al sistema del equilibrio: lo que se estudia es el transitorio.
+
+\subsection{Módulo 8. Simulación con Euler}
+
+\textbf{Cómo se aplica.} La forma discreta de la sección 4 es el método de Euler: se evalúa la tasa neta al inicio del intervalo, se multiplica por $\Delta t$ y se suma al nivel. El script de la comprobación preliminar (\texttt{modelo.py}) usa exactamente ese esquema con $\Delta t = 0{,}25$ semanas.
+
+\textbf{Por qué.} El curso muestra que un paso menor sigue mejor la curva pero cuesta más cálculos, y que la simulación es una aproximación. Por eso el $\Delta t$ se elige pequeño frente a la constante de tiempo más corta del modelo ($\tau_V = 4$ semanas, $\Delta t/\tau_V = 0{,}06$; con $\tau_K$, cerca de 3\,\% por paso) y se exige la prueba de error de integración: los resultados deben ser iguales con $\Delta t = 0{,}125$.
+
+\subsection{Módulo 9. Modelos isomorfos}
+
+\textbf{Cómo se aplica.} El backlog, la deuda y la comprensión obedecen la misma estructura $dX/dt = F_e - F_s$ que el tanque, el inventario o la cola de tickets. El ajuste de $K$ hacia $K^{*}$ es isomorfo al enfriamiento hacia la temperatura ambiente (problema 5 del cuaderno).
+
+\textbf{Por qué.} La analogía permite trasladar intuiciones: capacidad, equilibrio, constante de tiempo. Pero el curso advierte que no autoriza a copiar parámetros sin interpretarlos, y eso pasó en la V3: la confianza declarada en encuestas (33\,\%) no podía usarse como $K$ porque la adopción subía mientras esa confianza bajaba. Hubo que reinterpretar $K$ como confianza operativa (sección 7.3). Lo mismo vale para los datos de código abierto que se usan para un equipo concreto.
+
+\subsection{Módulo 10. Sistemas informáticos}
+
+\textbf{Cómo se aplica.} El backlog del proyecto es la cola de solicitudes del módulo 10: las llegadas son los pulsos de proyectos nuevos y las resoluciones dependen del número de personas, su productividad y la disponibilidad de trabajo, $\Des = N\,p_0\,(1-f)\,(1 + g\,a\,M)\,E_D$. El nivel no puede ser negativo: en la simulación la tasa se limita a $B/\Delta t$, el equivalente del $\max(0,\cdot)$ del curso. El tamaño de cada proyecto, $B_0 = 216$, sale de igualar demanda y capacidad, la misma pregunta del curso de cuántos analistas equilibran una tasa de llegada.
+
+\textbf{Por qué.} El módulo cierra con la idea de que actividad no equivale a mejora. Es la idea central del proyecto: con IA el equipo produce más líneas y más PR (He et al.), pero si la capacidad efectiva cae por la deuda, el backlog puede crecer igual.
+
+\subsection{Problemas del cuaderno que se aplican}
+
+Además de los módulos, varios de los treinta problemas del cuaderno tratan mecanismos que el modelo usa directamente.
+
+{\small
+\begin{xltabular}{\textwidth}{L{1.7cm}L{4.1cm}Y}
+\caption{Problemas del cuaderno aplicados en el proyecto.}\label{tab:problemas}\\
+\toprule
+\textbf{Problema} & \textbf{Tema} & \textbf{Aplicación en el proyecto}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Problema} & \textbf{Tema} & \textbf{Aplicación en el proyecto}\\
+\midrule
+\endhead
+2 y 3 & Realimentación positiva (crecimiento) y negativa (decaimiento de un backlog) & R1 refuerza el uso de IA; la refactorización hace decaer la deuda cuando $\Phi < 1$\\
+4 & Equilibrio, brecha y constante de tiempo & $K$ cierra la brecha $K^{*} - K$ con $\tau_K = 8$ semanas; $U$ sigue a $U^{*}$; umbral $\Phi = 1$ de la deuda\\
+7 & Consistencia de unidades y validez estructural & Prueba de consistencia dimensional y definición de tarea como PR\\
+10 y 27 & Calibración y estimación de parámetros & $\mu$ calibrado con la brecha de Anthropic y $\beta$ con la adopción de Sonar (sección 7)\\
+11 y 12 & Crecimiento logístico y difusión de una tecnología & Curva S de la capacidad del modelo~\eqref{eq:M}, con asíntota $M_\infty = 0{,}9$\\
+13 & Respuesta a un escalón & La IA entra en $t = 0$ como un escalón sobre E0 en equilibrio; E4 cambia la velocidad de $M$\\
+14 & Retardo informacional de primer orden & Velocidad percibida $V$ como nivel con $\tau_V = 4$ semanas, ecuación~\eqref{eq:V}, y ajuste retardado de $K$\\
+17 & Stocks persistentes y cambio de régimen & La deuda persiste entre proyectos (H2); E2, E3 y E6 cambian el régimen de pago\\
+23 & Demora de descubrimiento y retrabajo oculto & Base de H1: la IA da avance aparente mientras la deuda, que es retrabajo oculto, se acumula y se percibe tarde por los incidentes $I$\\
+25 & Saturación y no linealidad & Funciones tabla $E_D$ y $E_P$, límites de $K^{*}$ entre 0 y 1 y tope del pago de deuda\\
+26 & Políticas condicionales por umbral & E2: la revisión no puede bajar de 0,7, una política por tramos\\
+28 & Estabilidad numérica de Euler & Elección de $\Delta t$ frente a las constantes de tiempo y prueba con $\Delta t = 0{,}125$\\
+29 & Incertidumbre y robustez paramétrica & Sensibilidad de $\pm 50\,\%$, Monte Carlo con los rangos de la tabla~\ref{tab:rangos} y hallazgo de que la forma de $E_D$ decide H1\\
+\bottomrule
+\end{xltabular}
+}
+
+El problema 23 merece una nota: el retrabajo oculto que avanza sin verse es el mismo mecanismo que Abdel-Hamid y Madnick usaron para modelar proyectos de software, y es el que este proyecto extiende a los agentes de IA.
+
+\subsection{Temas del curso que no se aplican}
+
+No se usan los modelos de segundo orden y oscilación (problemas 21 y 22), los equilibrios múltiples y umbrales de sostenibilidad (problema 20), ni los modelos SIR y depredador-presa (problemas 18 y 19). El modelo es un conjunto de niveles de primer orden acoplados y no tiene un mecanismo de oscilación propio; la oscilación que aparece en $a(t)$ viene de la llegada de proyectos por pulsos, no de una estructura de segundo orden. Si en la calibración aparecen oscilaciones en los datos reales, el problema 22 (inventario y ajuste de producción) sería el punto de partida para revisarlo.
+
+% ==================================================================
+\section{Resultados de la simulación}\label{sec:resultados}
+% ==================================================================
+
+Esta sección presenta los resultados del modelo de la sección~4 simulado en Python con los valores de la sección~\ref{sec:justificacion}. Amplía la comprobación preliminar (sección~\ref{sec:comprobacion}) con los experimentos de la sección~5.2 y las pruebas numéricas de la sección~\ref{sec:validacion}. Los valores no se han calibrado todavía con la minería de repositorios (fase 4), así que los resultados describen el comportamiento del modelo y no predicen el de un equipo concreto.
+
+\textbf{Cómo reproducirlos.} Los scripts están en la carpeta \texttt{modelo/}. Las ecuaciones y las figuras~\ref{fig:niveles} a~\ref{fig:mc} están en \texttt{modelo.py}; \texttt{resultados.py} calcula las cifras de las tablas y la figura~\ref{fig:sens}; \texttt{verificacion.py} hace las comprobaciones nuevas de esta versión (figuras~\ref{fig:referencia} y~\ref{fig:dominancia} a~\ref{fig:comprobaciones}); \texttt{interfaz\_modelo.py} permite cambiar los valores en una ventana y ver las gráficas. Se ejecutan con \texttt{uv run} o \texttt{python3}, y sus salidas quedan en los archivos \texttt{salida\_*.txt}. En las figuras, las líneas verticales marcan la llegada de un proyecto (semanas 26, 52 y 78).
+
+Como la forma de $E_D$ decide H1 (sección~\ref{sec:comprobacion}), todo se reporta con las dos formas de la tabla~\ref{tab:rangos}: la \emph{tabla} base y la \emph{elasticidad} de He et al.\ ($-0{,}72$).
+
+\subsection{Herramientas escogidas y por qué}
+
+\begin{itemize}
+  \item \textbf{Equilibrio.} E0 se inicializa en equilibrio para que cualquier cambio se deba a la IA, y se calcula el umbral $\Phi$ de la deuda, que dice sin simular qué política detiene su crecimiento (H4).
+  \item \textbf{Transitorio.} Introducir la IA en $t = 0$ es un escalón sobre E0 en equilibrio. H1 y H2 preguntan por la forma de ese transitorio, así que se leen series de tiempo y se mide qué bucle domina en cada momento.
+  \item \textbf{Escenarios.} Cada hipótesis es una comparación contra la línea base sin IA (E0 a E6).
+  \item \textbf{Sensibilidad.} Los parámetros vienen de fuentes con rangos amplios y algunos son supuestos; hay que saber cuáles cambian la conclusión, en especial la forma de $E_D$.
+  \item \textbf{Monte Carlo.} El criterio de H1 habla de ``la mayoría de las corridas'', así que hace falta una distribución de resultados.
+  \item \textbf{Paso de integración y condiciones extremas.} Comprueban que la simulación resuelve bien las ecuaciones y que el modelo se comporta con sentido en los límites.
+\end{itemize}
+No se usa el análisis de oscilaciones ni de estabilidad de segundo orden: el modelo no tiene una estructura que oscile por sí misma (sección~\ref{sec:temas}).
+
+\subsection{Comportamiento de los niveles y los bucles}
+
+\figura{01_niveles}{Niveles del sistema en E0 y E1 (tabla $E_D$ base).}{fig:niveles}
+
+\textbf{Niveles} (figura~\ref{fig:niveles}). Con adopción libre el backlog se vacía unas 5 semanas antes que sin IA, pero la deuda crece en cada proyecto: de 22 a 65 tareas de retrabajo en el pico y 60 al final. En E0 baja de 22 a 12. La comprensión cae a 0,77 en E1 y sube a 1,00 en E0. La confianza oscila entre 0,54 y 0,78, y baja cada vez que el equipo se queda sin backlog (sección~\ref{sec:limresultados}).
+
+\figura{02_bucles}{Flujos y mecanismos de los bucles en E1 (tabla $E_D$ base).}{fig:bucles}
+
+\textbf{Bucles} (figura~\ref{fig:bucles}):
+\begin{itemize}
+  \item \textbf{R1 contra B1.} El multiplicador de la IA pasa de 1,26 a un máximo cercano a 1,7, mientras $E_D$ baja de 0,77 a 0,65. El producto de ambos se mantiene por encima del nivel de E0: con la tabla base, R1 compensa a B1 durante los dos años (sección~\ref{sec:dominancia}).
+  \item \textbf{B2 y R3.} Con $f = 10\,\%$, mientras hay backlog la generación de deuda supera al pago ($\Phi > 1$, sección~\ref{sec:umbral}), salvo en el último paso de un proyecto, que es parcial. La deuda solo baja en las semanas sin backlog.
+  \item \textbf{B4 y la confianza.} La comprensión se erosiona a medida que sube el uso de IA y, junto con la confianza ($K \to r$), arrastra el rigor de revisión, que baja de 0,46 a un mínimo de 0,36.
+  \item \textbf{B3.} Con los valores base los incidentes no alcanzan a frenar la confianza. Si pesan el triple ($\gamma = 3$), la confianza final baja de 0,60 a 0,40 y la deuda final de 60 a 39, a costa de 6 semanas más de duración total.
+  \item \textbf{R2.} Está dormido en E1 con la tabla base: $P$ no pasa de 0,79 y $E_P$ solo reduce la revisión cuando $P > 1$. Con la elasticidad el equipo se atrasa, $P > 1$ durante 78 semanas y la revisión cae a 0,20 al final: R2 acelera la caída.
+\end{itemize}
+
+\subsection{Dominancia de bucles: R1 frente a B1}\label{sec:dominancia}
+
+Para saber qué bucle domina se separa la capacidad de E1 frente a la de E0 en dos factores: el multiplicador de la IA, $1 + g\,a\,M$ (R1), y el freno relativo de la deuda, $E_D(D_{E1}/B_0)/E_D(D_{E0}/B_0)$ (B1). Como $N$, $p_0$ y $f$ son iguales, su producto es la razón de capacidades E1/E0. Si es mayor que 1, domina R1 y el equipo con IA avanza más rápido; si baja de 1, domina B1.
+
+\figura{12_dominancia}{Dominancia de R1 frente a B1 en E1 con las dos formas de $E_D$.}{fig:dominancia}
+
+\begin{itemize}
+  \item \textbf{Con la tabla base} el producto se mantiene entre 1,16 y 1,36: R1 domina los dos años. El multiplicador crece con $M$ y compensa el freno, que se profundiza poco porque la tabla es plana por encima de $D/B_0 = 0{,}2$.
+  \item \textbf{Con la elasticidad} el producto cae bajo 1 en la semana 18,75 y llega a 0,46 en la 104: domina B1. El freno se profundiza sin piso y el multiplicador deja de crecer porque los incidentes bajan la confianza (B3): $K$ termina en 0,26.
+  \item \textbf{El flujo cambia antes que el nivel.} B1 domina desde la semana 18,75, pero la entrega acumulada de E1 cae bajo la de E0 hasta la semana 30: el nivel arrastra la ventaja ganada al inicio.
+\end{itemize}
+
+\subsection{Umbral de la deuda: análisis de equilibrio}\label{sec:umbral}
+
+Mientras hay backlog y el pago no está limitado por $D/\Delta t$, restar~\eqref{eq:Pago} de~\eqref{eq:Gen} da
+\begin{equation}
+\frac{dD}{dt} = N\,p_0\,E_D\!\left(\frac{D}{B_0}\right)\Bigl[(1-f)\,(1+g\,a\,M)\,\delta_{\mathrm{ef}}\,(1-r) - f\Bigr], \qquad \delta_{\mathrm{ef}} = \delta_h(1-a) + \dIA(1-M)\,a. \label{eq:dDneto}
+\end{equation}
+$E_D$ multiplica a toda la expresión, así que B2 y R3 se anulan en el signo: el nivel de deuda decide qué tan rápido cambia, pero no si sube o baja. El sentido lo da el índice
+\begin{equation}
+\Phi = \frac{(1-f)\,(1+g\,a\,M)\,\delta_{\mathrm{ef}}\,(1-r)}{f}: \qquad \Phi > 1 \Rightarrow D \text{ crece}; \quad \Phi < 1 \Rightarrow D \text{ baja}. \label{eq:Phi}
+\end{equation}
+Despejando $\Phi = 1$ se obtiene el presupuesto crítico de refactorización $f^{*} = x/(1+x)$, con $x = (1+gaM)\,\delta_{\mathrm{ef}}\,(1-r)$.
+
+\figura{13_umbral_deuda}{Índice $\Phi$ por escenario mientras hay backlog, y $\Phi$ de E1 en $t = 0$ según el presupuesto $f$.}{fig:umbral}
+
+{\small
+\needspace{12\baselineskip}
+\begin{xltabular}{\textwidth}{L{3.6cm}L{1.3cm}L{1.3cm}L{1.0cm}L{1.1cm}Y}
+\caption{Índice $\Phi$ en $t = 0$ y lo que pasa con la deuda en la simulación (tabla $E_D$).}\label{tab:phi}\\
+\toprule
+\textbf{Escenario} & \textbf{mult} & \textbf{$\delta_{\mathrm{ef}}$} & \textbf{$r$} & \textbf{$\Phi(0)$} & \textbf{Deuda simulada}\\
+\midrule
+E0 Sin IA & 1,000 & 0,210 & 0,46 & 1,01 & Equilibrio al inicio; baja a 12 porque la revisión mejora\\
+E1 Adopción libre & 1,261 & 0,273 & 0,46 & 1,66 & Crece a 60\\
+E2 Revisión obligatoria & 1,261 & 0,273 & 0,70 & 0,93 & Baja a 0 (pico 24 en el primer proyecto)\\
+E3 Refactorización 20\,\% & 1,261 & 0,273 & 0,46 & 0,74 & Baja a 0\\
+E4 Mejora acelerada & 1,261 & 0,273 & 0,46 & 1,66 & Crece a 40 ($\delta_{\mathrm{ef}}$ baja más rápido)\\
+E5 Mejora sin control & 1,261 & 0,273 & 0,39 & 1,90 & Crece a 58\\
+E6 Política combinada & 1,261 & 0,273 & 0,70 & 0,41 & Baja a 0 en el primer proyecto\\
+\bottomrule
+\end{xltabular}
+}
+
+\begin{itemize}
+  \item \textbf{Es una comprobación del equilibrio.} En E0, $\Phi(0) = 1{,}01$: el valor de $\delta_h$ se eligió para que E0 arranque en equilibrio, y la fórmula lo confirma de forma independiente.
+  \item \textbf{Predice la simulación.} En los 1.720 pasos de los siete escenarios con backlog y pago no limitado, el signo de $dD/dt$ simulado coincide con el de $\Phi - 1$ en todos.
+  \item \textbf{Explica el barrido de $f$.} Para E1 en $t = 0$, $f^{*} = 15{,}6\,\%$. Con $f = 15\,\%$ la deuda casi se estabiliza (10,4 al final) y con $f = 20\,\%$ desaparece (tabla~\ref{tab:barrido}).
+  \item \textbf{La deuda inicial no cambia el sentido.} Con $D_0 = 43$ en lugar de 22, $\Phi(0)$ sigue en 1,66: la deuda final sube de 60 a 83, pero crece igual.
+\end{itemize}
+
+
+\subsection{Comparación de escenarios}\label{sec:escenarios-res}
+
+\figura{03_escenarios}{Comparación de los escenarios E0 a E6 (tabla $E_D$ base).}{fig:escenarios}
+
+{\small
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{L{3.7cm}YL{1.5cm}L{1.6cm}L{1.3cm}L{1.3cm}L{1.3cm}}
+\caption{Resultados por escenario con la tabla $E_D$ base. Todos entregan las 864 tareas y ninguno cae por debajo de E0.}\label{tab:restabla}\\
+\toprule
+\textbf{Escenario} & \textbf{Duración proyectos 1--4 (semanas)} & \textbf{Suma} & \textbf{Deuda pico} & \textbf{$D$ 104} & \textbf{$K$ 104} & \textbf{$U$ 104}\\
+\midrule
+E0 Sin IA & 26; 25,75; 25; 24 & 100,75 & 22,0 & 12,0 & 0,47 & 1,00\\
+E1 Adopción libre & 19,5; 20,5; 20; 19,5 & 79,5 & 65,1 & 60,1 & 0,60 & 0,77\\
+E2 Revisión obligatoria & 18,25; 16; 13,5; 11,75 & 59,5 & 24,3 & 0,0 & 0,69 & 0,80\\
+E3 Refactorización 20\,\% & 20; 16; 13,75; 13,25 & 63,0 & 22,0 & 0,0 & 0,73 & 0,61\\
+E4 Mejora acelerada & 19; 18,25; 17,25; 16,5 & 71,0 & 48,8 & 39,9 & 0,67 & 0,67\\
+E5 Mejora sin control & 19,5; 19,5; 18,5; 18,25 & 75,75 & 64,3 & 58,1 & 0,59 & 0,72\\
+E6 Política combinada & 17,75; 13,25; 12,5; 12 & 55,5 & 22,0 & 0,0 & 0,77 & 0,77\\
+\bottomrule
+\end{xltabular}
+
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{L{3.7cm}YL{1.5cm}L{1.6cm}L{1.3cm}L{2.2cm}}
+\caption{Resultados por escenario con la elasticidad de He et al. ``nc'': no cierra antes de la semana 104.}\label{tab:reselast}\\
+\toprule
+\textbf{Escenario} & \textbf{Duración proyectos 1--4 (semanas)} & \textbf{Tareas} & \textbf{Deuda pico} & \textbf{$D$ 104} & \textbf{Cruce con E0}\\
+\midrule
+E0 Sin IA & 26,5; 26,25; 25,5; 24,5 & 864 & 22,0 & 14,0 & --\\
+E1 Adopción libre & 23,75; 33,25; nc; nc & 644 & 75,1 & 75,1 & semana 30\\
+E2 Revisión obligatoria & 18,75; 16; 13,5; 11,75 & 864 & 24,3 & 0,0 & no\\
+E3 Refactorización 20\,\% & 20; 16; 13,75; 13,25 & 864 & 22,0 & 0,0 & no\\
+E4 Mejora acelerada & 22,75; 27; 31,25; nc & 774 & 67,2 & 67,2 & semana 42\\
+E5 Mejora sin control & 24,5; 32,75; 48,5; nc & 665 & 76,6 & 76,6 & semana 29,25\\
+E6 Política combinada & 17,75; 13,25; 12,5; 12 & 864 & 22,0 & 0,0 & no\\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Lectura.} Los escenarios con control (E2, E3 y E6) dan casi lo mismo con las dos formas de $E_D$, porque mantienen la deuda baja y las dos curvas solo difieren cuando $D/B_0 > 0{,}1$. Los escenarios sin control (E1, E4 y E5) pasan de terminar antes que E0 a no cerrar sus cuatro proyectos. El control no solo mejora el resultado: lo hace mucho menos dependiente del parámetro más incierto.
+
+\subsection{H1: ganancia inicial y caída posterior}
+
+\figura{04_H1_forma_ED}{H1 con las dos formas de $E_D$.}{fig:h1}
+
+Con la tabla base H1 no aparece: E1 no cae por debajo de E0. Con la elasticidad sí: la ventaja llega a 23 tareas en la semana 18,75, se pierde, y E1 queda por debajo de E0 desde la semana 30 y termina con 220 tareas pendientes (figura~\ref{fig:h1}). El criterio de la sección~5 exige que ocurra en la mayoría de las corridas Monte Carlo, y no se cumple con ninguna forma (sección~\ref{sec:mc}).
+
+\subsection{H2: herencia de la deuda}
+
+\figura{05_H2_herencia}{Duración de cada proyecto y deuda heredada al iniciarlo (tabla $E_D$ base).}{fig:h2}
+
+La deuda se hereda en todos los escenarios sin control: en E1 los proyectos arrancan con 22; 35,6; 46,5 y 54,7 tareas de retrabajo (figura~\ref{fig:h2}). Pero con la tabla base la duración no crece (19,5; 20,5; 20; 19,5), así que el criterio de H2 no se cumple.
+
+La causa es que la mejora del modelo compensa la fricción. Para separar ambos efectos se corrió E1 con la capacidad constante, $M(t) = 0{,}44$: las duraciones pasan a 20,25; 23; 24,25 y 25,5 semanas y crecen siempre, mientras las de E0 bajan. El mecanismo de H2 existe en el modelo, pero la mejora de $M$ lo oculta. Con la elasticidad H2 se cumple incluso con $M$ creciente: la duración sube de 23,75 a 33,25 semanas y los dos últimos proyectos no cierran.
+
+\subsection{H3: capacidad, confianza y revisión}
+
+\figura{06_H3_capacidad}{H3: E1, E4 y E5 (tabla $E_D$ base).}{fig:h3}
+
+\begin{itemize}
+  \item \textbf{Más capacidad sube la confianza y baja la revisión.} De E1 a E4 la confianza media pasa de 0,66 a 0,75 y el rigor medio de 0,39 a 0,36.
+  \item \textbf{Aun así, la deuda baja.} E4 termina con 39,9 frente a 60,1 de E1: el efecto de $(1 - M)$ en~\eqref{eq:Gen} pesa más que la pérdida de revisión.
+  \item \textbf{Si además se deja de revisar, la ventaja casi desaparece.} E5 ($\kappa = 0{,}6$) termina con 58,1, muy cerca de E1. Acumula más deuda que E1 hasta la semana 96 y la diferencia se cierra al final. Con la elasticidad E5 queda apenas por encima de E1 (76,6 frente a 75,1).
+\end{itemize}
+
+H3 se cumple en parte: la cadena capacidad, confianza y menos revisión aparece, pero una mejor capacidad casi deja de reducir la deuda cuando la confianza erosiona la revisión al doble del ritmo base.
+
+\subsection{H4: políticas de control}
+
+\figura{07_H4_politicas}{H4: políticas de control frente a la adopción libre (tabla $E_D$ base).}{fig:h4}
+
+Las tres políticas eliminan la deuda y reducen la duración total frente a E1 (79,5 semanas): E2 a 59,5, E3 a 63 y E6 a 55,5 (figura~\ref{fig:h4}). No solo conservan la ganancia de velocidad, sino que la aumentan, y se mantienen con ambas formas de $E_D$.
+
+Hay una diferencia entre ellas: E3 controla la deuda pero no la revisión, y deja la comprensión más baja de todos los escenarios (0,61). E2 y E6 la mantienen en 0,80 y 0,77. Refactorizar sin revisar resuelve la deuda y deja un equipo que entiende menos su código.
+
+\textbf{Barrido de $f$.} La sección~5.2 propone buscar el $f$ que maximiza la entrega acumulada. Con la tabla base ese indicador se satura: todos los valores entregan 864 tareas, porque el trabajo disponible está limitado a cuatro proyectos. Se usó además la duración total (tabla~\ref{tab:barrido}, figura~\ref{fig:barrido}). El mínimo está en $f = 20\,\%$ con la tabla y en 20--25\,\% con la elasticidad; por encima, apartar más capacidad ya no compensa. Con la elasticidad, $f < 15\,\%$ no alcanza a cerrar los cuatro proyectos.
+
+{\small
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{YL{1.7cm}L{1.7cm}L{2.0cm}L{2.0cm}L{1.9cm}L{1.9cm}}
+\caption{Barrido de $f$ en E1. ``nc'': no cierran los cuatro proyectos.}\label{tab:barrido}\\
+\toprule
+\textbf{$f$} & \textbf{Tareas, tabla} & \textbf{Tareas, elast.} & \textbf{Duración, tabla} & \textbf{Duración, elast.} & \textbf{$D$ 104, tabla} & \textbf{$D$ 104, elast.}\\
+\midrule
+0\,\% & 864 & 524 & 86,25 & nc & 133,1 & 107,6\\
+5\,\% & 864 & 568 & 83,25 & nc & 98,1 & 92,2\\
+10\,\% & 864 & 644 & 79,5 & nc & 60,1 & 75,1\\
+15\,\% & 864 & 864 & 72,25 & 95,5 & 10,4 & 41,7\\
+20\,\% & 864 & 864 & 63,0 & 63,0 & 0,0 & 0,0\\
+25\,\% & 864 & 864 & 63,25 & 63,0 & 0,0 & 0,0\\
+30\,\% & 864 & 864 & 65,75 & 65,75 & 0,0 & 0,0\\
+\bottomrule
+\end{xltabular}
+}
+
+\figura{08_barrido_f}{Barrido del presupuesto de refactorización en E1.}{fig:barrido}
+
+\subsection{Monte Carlo}\label{sec:mc}
+
+Se hicieron 200 corridas de E0 y E1 con los mismos sorteos uniformes en los rangos de la tabla~\ref{tab:rangos}. Esa tabla no da una probabilidad a cada forma de $E_D$: se supuso 50\,\% para cada una y, para ver cuánto pesa ese supuesto, se repitió con cada forma por separado (tabla~\ref{tab:mc}). Cada variante se repitió con otras cuatro semillas.
+
+{\small
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{YL{2.9cm}L{2.9cm}L{2.9cm}}
+\caption{Monte Carlo, 200 corridas (semilla 104; entre paréntesis, rango de las cinco semillas).}\label{tab:mc}\\
+\toprule
+\textbf{Indicador} & \textbf{Mezcla 50/50} & \textbf{Solo tabla} & \textbf{Solo elasticidad}\\
+\midrule
+Corridas que cumplen H1 & 16\,\% (10,5--19) & 6,5\,\% (5--7,5) & 25\,\% (20--25)\\
+Corridas que cumplen H2 & 12,5\,\% (7,5--12,5) & 6,5\,\% (5,5--10,5) & 14,5\,\% (11,5--14,5)\\
+E1 supera a E0 en las primeras 26 semanas & 72\,\% & 72\,\% & 72\,\%\\
+E0 cierra los cuatro proyectos & 52\,\% & 60\,\% & 42\,\%\\
+E1 cierra los cuatro proyectos & 55\,\% & 69\,\% & 38\,\%\\
+$D(104)$ en E1: p5, mediana, p95 & 0; 25,6; 101,6 & 0; 13,0; 105,6 & 0; 41,3; 95,6\\
+Entrega E1 $-$ E0 en la semana 104: p5, mediana, p95 & $-136$; 0; 126 & $-122$; 0; 143 & $-151$; 0; 112\\
+\bottomrule
+\end{xltabular}
+
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{YL{3.1cm}L{3.1cm}L{3.1cm}L{3.1cm}}
+\caption{Duración por proyecto en semanas: p5, mediana y p95 (mezcla 50/50, semilla 104). ``nc'': no cierra antes de la semana 104.}\label{tab:mcdur}\\
+\toprule
+& \textbf{Proyecto 1} & \textbf{Proyecto 2} & \textbf{Proyecto 3} & \textbf{Proyecto 4}\\
+\midrule
+E0 & 20; 26,75; 43 & 18,25; 26,25; 64,75 & 18,25; 26; nc & 18; 25,25; nc\\
+E1 & 16; 24; 41,75 & 13,5; 24; 63,75 & 11,5; 23,75; nc & 10,75; 23,25; nc\\
+\bottomrule
+\end{xltabular}
+}
+
+\figura{09_monte_carlo}{Monte Carlo: bandas del 90\,\% de E1 frente a E0 (mezcla 50/50).}{fig:mc}
+
+\textbf{Lectura.} H1 y H2 quedan lejos de la mayoría en las tres variantes. La banda de la entrega final contiene el cero: con la incertidumbre actual no se puede afirmar si E1 entrega más o menos que E0 a los dos años. Los proyectos sin cerrar se cuentan como infinito para no sesgar los percentiles. Que E0 tampoco cierre en cerca de la mitad de las corridas se debe a que $B_0$ está fijado para que el plazo sea exacto con los valores base: cualquier sorteo menos favorable lo retrasa.
+
+\subsection{Sensibilidad univariada}
+
+\figura{10_sensibilidad}{Sensibilidad de E1 a cambios de $\pm 50\,\%$ en cada parámetro. La línea vertical es el valor base.}{fig:sens}
+
+Se varió cada parámetro de la sección~5.2 en $\pm 50\,\%$ con las dos formas de $E_D$. Los valores propios de un escenario ($f$ en E3 y E6, $\kappa$ en E5) se dejaron fijos. Los parámetros que más mueven E1 son $\dIA$ y $f$; $\tau_K$ casi no influye (figura~\ref{fig:sens}). La tabla~\ref{tab:sens} cuenta en cuántas de las 10 variaciones se mantiene cada conclusión.
+
+{\small
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{YL{2.4cm}L{2.4cm}L{5.0cm}}
+\caption{Variaciones de $\pm 50\,\%$ (de 10) en las que se cumple cada conclusión.}\label{tab:sens}\\
+\toprule
+\textbf{Conclusión} & \textbf{Tabla} & \textbf{Elasticidad} & \textbf{Dónde falla con elasticidad}\\
+\midrule
+H1: E1 supera a E0 y luego cae & 0 & 8 & $\dIA$ y $f$ con $-50\,\%$\\
+H2: la duración crece en E1 y no en E0 & 0 & 7 & $\dIA$ y $f$ con $-50\,\%$; $\kappa$ con $+50\,\%$\\
+H3: E4 acumula más deuda que E1 & 0 & 0 & en todas\\
+H3: E5 acumula más deuda que E4 & 10 & 10 & en ninguna\\
+H4: E2, E3 y E6 mejoran duración o entrega, y deuda, frente a E1 & 10 & 10 & en ninguna\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Comprobaciones de la simulación}\label{sec:comprobaciones}
+
+\figura{14_comprobaciones}{Comprobaciones: paso de integración, equilibrio de la comprensión y condiciones extremas.}{fig:comprobaciones}
+
+\begin{itemize}
+  \item \textbf{Paso de integración.} Con $\Delta t$ = 1; 0,5; 0,25 y 0,125 semanas, la deuda final de E1 es 60,06; 60,09; 60,11 y 60,12, y las curvas se superponen. Con $\Delta t = 0{,}25$ la diferencia frente a 0,125 es menor que 0,01 tareas: el paso es suficiente. Las duraciones cambian a lo sumo un paso.
+  \item \textbf{Equilibrio de la comprensión.} $U$ sigue a su equilibrio $U^{*}$ con retraso: en las semanas 26, 52 y 104 vale 0,83; 0,80 y 0,77, frente a $U^{*}$ = 0,82; 0,81 y 0,80. $U^{*}$ sube y baja con los proyectos, porque el uso de IA cae cuando se vacía el backlog; $U$, que es un nivel, filtra esas variaciones.
+  \item \textbf{Condiciones extremas.} Sin IA y con $K$ fijo el modelo reproduce E0 exactamente. Con $N = 0$ no se desarrolla nada y la deuda se queda en 22. Con $f = 1$ no se desarrolla nada y la deuda se paga en unas 2 semanas. Con revisión perfecta ($r = 1$) no se genera deuda y la existente baja a cero en la semana 21. Con $\delta_h = \dIA = 0$ no se genera deuda. Con $D_0 = 0$ la deuda nunca es negativa. En todos los casos $K$ y $U$ se quedan entre 0 y 1.
+\end{itemize}
+
+\subsection{Pruebas de validación}
+
+{\small
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{L{3.7cm}L{2.2cm}Y}
+\caption{Resultado de las pruebas de la sección~\ref{sec:validacion}.}\label{tab:resval}\\
+\toprule
+\textbf{Prueba} & \textbf{Resultado} & \textbf{Detalle}\\
+\midrule
+Equilibrio inicial & Pasa & $\Gen(0) = 0{,}94$, $\Pago(0) = 0{,}92$ y $P(0) = 1{,}00$\\
+Error de integración & Pasa & Con $\Delta t = 0{,}125$ las duraciones cambian a lo sumo 0,25 semanas (un paso), la deuda 0,40 y la entrega 0,98 tareas; con $\Delta t$ de 1 a 0,125 la deuda final de E1 varía 0,06 tareas\\
+$a = 0$ reproduce E0 & Pasa con $K$ fijo & Con $a_{\max} = 0$ y $K$ fijo reproduce E0 exactamente. Con $K$ libre, $K$ sube a 0,82 por $\beta M$ y baja la revisión aunque no haya IA ($D(104) = 28{,}9$ en lugar de 12,0): la confianza en una herramienta que no se usa no debería cambiar, y por eso E0 la fija\\
+$N = 0$ & Pasa & Desde esta versión el término de velocidad vale 0 cuando $V_0 = 0$. Sin equipo no hay desarrollo ni deuda nueva, y $D$ se queda en 22\\
+Otras condiciones extremas & Pasa & $f = 1$, revisión perfecta, $\delta_h = \dIA = 0$ y $D_0 = 0$ (sección~\ref{sec:comprobaciones})\\
+Umbral de la deuda & Pasa & El signo de $dD/dt$ coincide con el de $\Phi - 1$ en 1.720 de 1.720 pasos; en E0, $\Phi(0) = 1{,}01$\\
+Equilibrio de la comprensión & Pasa & $U$ sigue a $U^{*}$ con retraso (figura~\ref{fig:comprobaciones})\\
+Reproducción de la adopción & Pasa & $a$ va de 0,42 a 0,65 en 48 semanas. No es una validación independiente: $\beta$ se calibró con ese dato\\
+Ganancia y pérdida (He et al.) & Depende de $E_D$ & Solo aparece con la elasticidad, que viene de la misma fuente\\
+Sensibilidad & Parcial & H4 no se invierte; H1 y H2 sí, según la forma de $E_D$\\
+Consistencia dimensional & Pasa & Revisión ecuación por ecuación (tabla~\ref{tab:dim})\\
+Verificación de estructura & Pasa & Cada flecha tiene término y fuente (tabla~\ref{tab:enlaces}). Al hacer la tabla se quitaron dos flechas sin ecuación y se corrigió la polaridad de deuda $\to$ pago\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Limitaciones de los resultados}\label{sec:limresultados}
+
+\begin{itemize}
+  \item \textbf{Las políticas salen favorecidas.} La revisión obligatoria (E2 y E6) no consume capacidad en el modelo. En la realidad revisar cuesta tiempo, así que su ventaja es un límite superior. La refactorización sí tiene costo, por $f$.
+  \item \textbf{Semanas sin backlog.} Cuando un proyecto termina antes de tiempo, $V$ cae y baja $K$ sin una causa real (en E1 $a$ pasa de 0,70 a 0,53 entre las semanas 20 y 26). Además, en esas semanas se paga deuda sin generar ninguna, lo que favorece a los escenarios más rápidos.
+  \item \textbf{Entrega acotada.} El trabajo disponible es de 864 tareas; la entrega acumulada no distingue entre escenarios que terminan a tiempo.
+  \item \textbf{La presión no recorta la refactorización.} $f$ es fijo. Si la presión lo recortara, R2 tendría una segunda vía y la caída de E1 con la elasticidad sería más rápida; con la tabla base no cambiaría nada, porque $P$ no pasa de 0,79.
+  \item \textbf{El nivel de deuda no decide su sentido.} Como la deuda frena igual el desarrollo y la refactorización, $E_D$ se cancela en el signo de $dD/dt$ (sección~\ref{sec:umbral}). Si refactorizar código con mucha deuda fuera proporcionalmente más lento que desarrollar, existiría un punto de no retorno que este modelo no puede mostrar.
+  \item \textbf{La dependencia está excluida.} Si el equipo usara más IA porque entiende menos el código, habría un bucle reforzador más (uso $\to$ comprensión $\to$ uso) y la erosión de $U$ sería más rápida. Sin dato para calibrarlo, se dejó fuera.
+  \item \textbf{La confianza afecta la revisión sin IA.} El factor $(1 - \kappa K)$ en~\eqref{eq:r} no depende de $a$; por eso E0 fija $K$ en $K(0)$ y $\kappa$ también cambia la revisión de E0.
+  \item \textbf{Alcance de las pruebas.} El Monte Carlo solo compara E0 y E1; H3 y H4 se apoyan en las corridas determinísticas y la sensibilidad univariada.
+\end{itemize}
+
+% ==================================================================
+\section{Conclusiones}\label{sec:conclusiones}
+% ==================================================================
+
+\subsection{Respuesta a la pregunta de investigación}
+
+En el modelo, los agentes de IA acortan los proyectos al inicio: E1 arranca 26\,\% más rápido que E0 (por calibración con Cui et al.) y termina el primer proyecto en 19,5 semanas en lugar de 26. A largo plazo el resultado depende de cuánto frena la deuda. Con la tabla base la ganancia se mantiene los dos años, aunque la deuda casi se triplica; con la elasticidad de He et al.\ se pierde en la semana 30.
+
+La mejora de los modelos actúa por dos vías. Reduce la deuda por tarea y compensa la fricción acumulada, pero también sube la confianza y baja la revisión. Con los valores actuales domina la primera, y la segunda la anula casi por completo cuando el equipo deja de revisar al doble del ritmo base.
+
+\textbf{Respuesta a la pregunta del modelo.} Con la tabla $E_D$ base, la entrega con IA nunca cae por debajo de la del equipo sin IA. Con la elasticidad de He et al.\ cae desde la semana 30, porque B1 domina desde la 18,75 y R2 se activa. Lo que lo evita es mantener $\Phi < 1$: un presupuesto de refactorización cercano al 20\,\% o una revisión con rigor de al menos 0,7. Con cualquiera de los dos, los cuatro proyectos cierran antes que en E0 con las dos formas de $E_D$.
+
+\subsection{Veredicto de las hipótesis}
+
+{\small
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{L{1.2cm}L{3.2cm}Y}
+\caption{Estado de las hipótesis con los valores actuales.}\label{tab:veredicto}\\
+\toprule
+\textbf{Hip.} & \textbf{Estado} & \textbf{Evidencia}\\
+\midrule
+H1 & No se acepta & Aparece solo con la elasticidad; 6,5\,\% a 25\,\% de las corridas Monte Carlo según la forma de $E_D$, frente a la mayoría exigida\\
+H2 & No se acepta con el criterio fijado & La deuda sí se hereda, pero con la tabla base la mejora de $M$ oculta su efecto en la duración. Con $M$ constante o con la elasticidad la duración crece\\
+H3 & Parcial & La capacidad sube la confianza y baja la revisión, y E5 acumula más deuda que E4 en todas las variaciones. Pero E4 nunca acumula más que E1\\
+H4 & Apoyada & E2, E3 y E6 mejoran a E1 con las dos formas de $E_D$ y en todas las variaciones de $\pm 50\,\%$. Falta incluir el costo de revisar\\
+\bottomrule
+\end{xltabular}
+}
+
+Que H1 y H2 no se acepten no demuestra que sean falsas: indica que, con los rangos actuales, el modelo no las sostiene de forma robusta.
+
+\subsection{Cumplimiento de los objetivos}
+
+{\small
+\needspace{16\baselineskip}
+\begin{xltabular}{\textwidth}{L{1.2cm}L{2.4cm}Y}
+\caption{Estado de los objetivos.}\label{tab:objetivos}\\
+\toprule
+\textbf{Obj.} & \textbf{Estado} & \textbf{Detalle}\\
+\midrule
+O1 & Cumplido & Frontera, niveles y flujos del equipo y sus agentes como un solo sistema\\
+O2 & Parcial & Impactos tomados de estudios publicados; falta la minería de repositorios\\
+O3 & Cumplido & Cada flecha tiene polaridad, mecanismo, ecuación y fuente (tabla~\ref{tab:enlaces})\\
+O4 & Cumplido & Siete bucles con su tipo, demoras y dominancia medida (secciones~\ref{sec:dominancia} y~\ref{sec:umbral}); R2 está dormido con la tabla base y activo con la elasticidad\\
+O5 & Cumplido & Políticas E2, E3 y E6 evaluadas, y barrido de $f$ con óptimo cerca del 20\,\%\\
+O6 & Parcial & Modelo construido, simulado y verificado (tabla~\ref{tab:resval}); falta calibrarlo con la minería de repositorios\\
+\bottomrule
+\end{xltabular}
+}
+
+\subsection{Conclusiones principales}
+
+\begin{enumerate}
+  \item \textbf{El control pesa más que la velocidad de mejora del modelo.} E4 duplica el ritmo de $M$ y ahorra 8,5 semanas frente a E1; E2 y E3, sin mejor modelo, ahorran 20 y 16,5.
+  \item \textbf{Controlar la deuda hace al sistema robusto.} Con las políticas el resultado casi no cambia con la forma de $E_D$; sin ellas cambia de signo.
+  \item \textbf{Apartar cerca del 20\,\% para refactorizar es suficiente} en este modelo. Menos deja crecer la deuda y más no mejora la duración.
+  \item \textbf{Revisar y refactorizar no son equivalentes.} Las dos eliminan la deuda, pero solo la revisión protege la comprensión del código.
+  \item \textbf{La forma de $E_D$ es el dato que más falta.} Es la diferencia entre un equipo que gana 21 semanas y uno que deja 220 tareas sin entregar.
+  \item \textbf{La deuda no tiene un equilibrio propio.} Crece o baja según el índice $\Phi$, que depende de las políticas y no del nivel de deuda. Por eso la deuda inicial cambia cuánta deuda queda, pero no si crece, y por eso el presupuesto crítico de refactorización ($f^{*} = 15{,}6\,\%$ para E1) se puede calcular antes de simular.
+  \item \textbf{Simular y revisar la coherencia sirvió para corregir la estructura.} Mostró flechas del diagrama que no estaban en las ecuaciones, una polaridad equivocada (deuda $\to$ pago), que la confianza afecta la revisión aun sin IA y que la entrega acumulada se satura.
+\end{enumerate}
+
+\subsection{Trabajo futuro}
+
+\begin{enumerate}
+  \item Calibrar $E_D$, $\dIA$ y $f$ con el paquete de replicación de He et al.\ y la minería de repositorios.
+  \item Corregir la estructura: actualizar $V$ solo con backlog, hacer que la presión reduzca el pago de deuda, multiplicar $\kappa K$ por el uso de IA y descontar de la capacidad el costo de revisar.
+  \item Usar un flujo continuo de proyectos, o uno que empiece al terminar el anterior, para que la entrega no se sature.
+  \item Llevar el Monte Carlo a E2--E6 y asignar una probabilidad justificada a cada forma de $E_D$.
+  \item Pasar el modelo a Vensim para tener la verificación automática de unidades y comparar con la implementación en Python.
+\end{enumerate}
+
+% ==================================================================
+\section{Uso de inteligencia artificial y cómo se verificó}\label{sec:ia}
+% ==================================================================
+
+El proyecto usó asistentes de IA en varias etapas. Lo que se califica es poder explicar, verificar y defender el modelo, así que cada uso tiene su verificación.
+
+{\small
+\begin{xltabular}{\textwidth}{L{3.2cm}L{4.6cm}Y}
+\caption{Uso de IA y verificación.}\label{tab:ia}\\
+\toprule
+\textbf{Etapa} & \textbf{Para qué se usó la IA} & \textbf{Cómo se verificó}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Etapa} & \textbf{Para qué se usó la IA} & \textbf{Cómo se verificó}\\
+\midrule
+\endhead
+Búsqueda de fuentes (V3) & Buscar estudios e informes y extraer cifras & Cada cifra quedó con URL y fecha de consulta en \texttt{01\_datos\_fuente.csv}. Las tomadas de prensa o agregadores se marcaron como secundarias y deben contrastarse con el original\\
+Valores derivados (V3) & Proponer cálculos como $p_0 = 1{,}54/0{,}77$ o $\delta_h$ por equilibrio & Se recalculan en \texttt{03\_calculos\_derivados.py}; el equilibrio de E0 se comprobó simulando y con $\Phi(0) = 1{,}01$\\
+Programación (V4 y V5) & Borradores de \texttt{modelo.py}, \texttt{resultados.py}, \texttt{verificacion.py} y la interfaz & Se cotejó cada línea con una ecuación de la sección~\ref{sec:sf}. Pruebas: equilibrio, paso de integración, condiciones extremas y signo de $\Phi$\\
+Diagramas (V5) & Generar el diagrama causal (Graphviz) y el de niveles y flujos & Cada flecha se cotejó con la tabla~\ref{tab:enlaces} y con las ecuaciones\\
+Redacción y presentación (V3 a V5) & Redactar y reorganizar el documento y las diapositivas & Cada cifra se revisó contra las salidas de los scripts (\texttt{salida\_*.txt})\\
+\bottomrule
+\end{xltabular}
+}
+
+\textbf{Errores que encontró la verificación.} Revisar lo que entregó la IA no fue un trámite. En la versión 3, la erosión de la comprensión propuesta ($\mu = 0{,}04$) duplicaba la brecha medida por Anthropic y se recalibró. En esta versión, al exigir una ecuación para cada flecha, aparecieron dos flechas del diagrama que no estaban implementadas, una polaridad equivocada y una variable ($V$) declarada como auxiliar cuando en el código es un nivel.
+
+% ==================================================================
+\section*{Referencias base}
+\addcontentsline{toc}{section}{Referencias base}
+% ==================================================================
+
+\begin{itemize}[leftmargin=1.2em]
+  \item Sterman, J.\,D. (2000). \emph{Business Dynamics: Systems Thinking and Modeling for a Complex World}. McGraw-Hill.
+  \item Barlas, Y. (1996). Formal aspects of model validity and validation in system dynamics. \emph{System Dynamics Review}, 12(3), 183--210.
+  \item Abdel-Hamid, T. y Madnick, S. (1991). \emph{Software Project Dynamics: An Integrated Approach}. Prentice Hall.
+  \item Boehm, B. y Basili, V.\,R. (2001). Software defect reduction top 10 list. \emph{Computer}, 34(1), 135--137. \href{https://doi.org/10.1109/2.962984}{doi:10.1109/2.962984}.
+  \item Perry, N., Srivastava, M., Kumar, D. y Boneh, D. (2023). Do users write more insecure code with AI assistants? ACM CCS. \href{https://arxiv.org/abs/2211.03622}{arXiv:2211.03622}.
+  \item Kuutila, M., Mäntylä, M., Farooq, U. y Claes, M. (2020). Time pressure in software engineering: A systematic review. \emph{Information and Software Technology}, 121, 106257. \href{https://arxiv.org/abs/1901.05771}{arXiv:1901.05771}.
+  \item Ju, A., Sajnani, H., Kelly, S. y Herzig, K. (2021). A case study of onboarding in software teams: Tasks and strategies. ICSE 2021. \href{https://arxiv.org/abs/2103.05055}{arXiv:2103.05055}.
+  \item Scale AI (2025). SWE-Bench Pro: Can AI agents solve long-horizon software engineering tasks? Scale AI. \href{https://arxiv.org/abs/2509.16941}{arXiv:2509.16941}.
+  \item METR (2025). \emph{Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity} (\href{https://online.thedailystar.net/node/3937931}{resumen}).
+  \item METR (2026). \emph{Time Horizon 1.1} (\href{https://metr.org/blog/2026-01-29-time-horizon-1-1/}{informe}).
+  \item Google Cloud DORA (2024). \emph{Accelerate State of DevOps Report} (\href{https://cloud.google.com/blog/products/devops-sre/announcing-the-2024-dora-report}{resumen}).
+  \item Google Cloud DORA (2025). \emph{State of AI-assisted Software Development} (\href{https://blog.google/technology/developers/dora-report-2025/}{resumen}).
+  \item Sonar (2026, 2027). \emph{State of Code Developer Survey} (\href{https://www.sonarsource.com/blog/state-of-code-developer-survey-report-2027/}{resumen 2027}).
+  \item LinearB (2026). \emph{Software Engineering Benchmarks Report} (\href{https://linearb.io/engineering-benchmarks/}{benchmarks}).
+  \item CodeRabbit (2025). \emph{State of AI vs Human Code Generation Report} (\href{https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report}{resumen}).
+  \item GitClear (2025). \emph{AI Copilot Code Quality} (\href{https://www.i-programmer.info/news/105-artificial-intelligence/17871-gitclear-reveals-ais-negative-impact-on-code-quality.html}{resumen}).
+  \item Curso de Dinámica de Sistemas, Administración de Sistemas Informáticos (2026). \emph{Cuaderno constructivista: 10 módulos y 30 problemas} (\href{https://dinamica-sistemas-asi.pages.dev/}{en línea}).
+  \item Schwaber, K. y Sutherland, J. (2020). \emph{The Scrum Guide} (\href{https://scrumguides.org/scrum-guide.html}{en línea}).
+\end{itemize}
+
+Abdel-Hamid y Madnick es el antecedente clásico de dinámica de sistemas aplicada a proyectos de software; conviene citarlo en el estado del arte.
+
+\end{document}

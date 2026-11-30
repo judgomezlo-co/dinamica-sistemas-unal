@@ -1,0 +1,115 @@
+
+### Validación numérica
+dt 0.25 vs 0.125 E0: dur 0.125 sem, max|dD| 0.01, max|dC| 0.04
+dt 0.25 vs 0.125 E1: dur 0.125 sem, max|dD| 0.03, max|dC| 0.11
+dt 0.25 vs 0.125 E2: dur 0.250 sem, max|dD| 0.17, max|dC| 0.68
+dt 0.25 vs 0.125 E3: dur 0.250 sem, max|dD| 0.40, max|dC| 0.98
+dt 0.25 vs 0.125 E4: dur 0.000 sem, max|dD| 0.04, max|dC| 0.26
+dt 0.25 vs 0.125 E5: dur 0.125 sem, max|dD| 0.03, max|dC| 0.21
+dt 0.25 vs 0.125 E6: dur 0.125 sem, max|dD| 0.16, max|dC| 0.60
+a_max=0 reproduce E0 en B,C,D,U: False
+a_max=0 con K libre: D=28.9 (E0 12.0), K=0.82, r=0.32 (E0 0.52), dur [26.25, 26.5, 26.75, inf]
+a_max=0 con K fijo reproduce E0: True
+N=0: corre
+N->0: C(104)=2.5e-07, Gen max=5.5e-10
+a(0)=0.423 a(48)=0.649
+E0: P max=1.00 r min=0.46
+E1: P max=0.79 r min=0.36
+E1 mult 0/104: 1.26 1.57 | ED 0/104: 0.77 0.65 | producto: 0.97 1.01
+E1 a en sem 20 y 26: 0.70 0.53
+
+### Escenarios con ED = tabla
+E0 [26.0, 25.75, 25.0, 24.0] suma 100.75 C=864 Dp=22.0 D=12.0 K=0.47 U=1.00 r=0.52 max ventaja 0 (sem 0) sin cruce D inicio [22.0, 21.3, 19.3, 16.2] Dmedia 18.9 rmedia 0.505 Kmedia 0.470
+E1 [19.5, 20.5, 20.0, 19.5] suma 79.50 C=864 Dp=65.1 D=60.1 K=0.60 U=0.77 r=0.38 max ventaja 54 (sem 19.5) sin cruce D inicio [22.0, 35.6, 46.5, 54.7] Dmedia 47.7 rmedia 0.392 Kmedia 0.661
+E2 [18.25, 16.0, 13.5, 11.75] suma 59.50 C=864 Dp=24.3 D=0.0 K=0.69 U=0.80 r=0.70 max ventaja 110 (sem 89.75) sin cruce D inicio [22.0, 17.0, 7.8, 0.0] Dmedia 10.7 rmedia 0.700 Kmedia 0.804
+E3 [20.0, 16.0, 13.75, 13.25] suma 63.00 C=864 Dp=22.0 D=0.0 K=0.73 U=0.61 r=0.28 max ventaja 98 (sem 91) sin cruce D inicio [22.0, 9.9, 0.0, 0.0] Dmedia 7.1 rmedia 0.330 Kmedia 0.824
+E4 [19.0, 18.25, 17.25, 16.5] suma 71.00 C=864 Dp=48.8 D=39.9 K=0.67 U=0.67 r=0.32 max ventaja 67 (sem 94.5) sin cruce D inicio [22.0, 34.0, 40.4, 41.8] Dmedia 40.6 rmedia 0.361 Kmedia 0.751
+E5 [19.5, 19.5, 18.5, 18.25] suma 75.75 C=864 Dp=64.3 D=58.1 K=0.59 U=0.72 r=0.28 max ventaja 56 (sem 70.5) sin cruce D inicio [22.0, 40.2, 50.7, 56.0] Dmedia 50.5 rmedia 0.282 Kmedia 0.675
+E6 [17.75, 13.25, 12.5, 12.0] suma 55.50 C=864 Dp=22.0 D=0.0 K=0.77 U=0.77 r=0.70 max ventaja 108 (sem 89.75) sin cruce D inicio [22.0, 0.0, 0.0, 0.0] Dmedia 2.3 rmedia 0.700 Kmedia 0.852
+H2: False
+
+### Escenarios con ED = elasticidad
+E0 [26.5, 26.25, 25.5, 24.5] suma 102.75 C=864 Dp=22.0 D=14.0 K=0.47 U=1.00 r=0.52 max ventaja 0 (sem 0) sin cruce D inicio [22.0, 21.8, 20.3, 17.7] Dmedia 19.7 rmedia 0.502 Kmedia 0.470
+E1 [23.75, 33.25, inf, inf] suma inf C=644 Dp=75.1 D=75.1 K=0.26 U=0.89 r=0.20 max ventaja 23 (sem 18.75) cruce 30 D inicio [22.0, 38.7, 54.3, 66.4] Dmedia 52.4 rmedia 0.272 Kmedia 0.470
+E2 [18.75, 16.0, 13.5, 11.75] suma 60.00 C=864 Dp=24.3 D=0.0 K=0.69 U=0.80 r=0.70 max ventaja 112 (sem 89.75) sin cruce D inicio [22.0, 17.6, 8.7, 0.0] Dmedia 11.1 rmedia 0.700 Kmedia 0.806
+E3 [20.0, 16.0, 13.75, 13.25] suma 63.00 C=864 Dp=22.0 D=0.0 K=0.73 U=0.61 r=0.28 max ventaja 101 (sem 91) sin cruce D inicio [22.0, 10.1, 0.0, 0.0] Dmedia 7.1 rmedia 0.329 Kmedia 0.827
+E4 [22.75, 27.0, 31.25, inf] suma inf C=774 Dp=67.2 D=67.2 K=0.49 U=0.77 r=0.16 max ventaja 29 (sem 22.5) cruce 42 D inicio [22.0, 37.0, 49.0, 58.6] Dmedia 47.8 rmedia 0.308 Kmedia 0.646
+E5 [24.5, 32.75, 48.5, inf] suma inf C=665 Dp=76.6 D=76.6 K=0.34 U=0.86 r=0.16 max ventaja 19 (sem 16.75) cruce 29.25 D inicio [22.0, 43.0, 57.6, 68.3] Dmedia 55.1 rmedia 0.212 Kmedia 0.509
+E6 [17.75, 13.25, 12.5, 12.0] suma 55.50 C=864 Dp=22.0 D=0.0 K=0.77 U=0.77 r=0.70 max ventaja 110 (sem 89.75) sin cruce D inicio [22.0, 0.0, 0.0, 0.0] Dmedia 2.3 rmedia 0.700 Kmedia 0.853
+H2: True
+
+### M constante (M_speed=0): efecto de la deuda sin mejora del modelo
+tabla E1 M cte [20.25, 23.0, 24.25, 25.5] D104 77.3 | E0 [26.0, 25.75, 25.0, 24.0]
+elasticidad E1 M cte [24.75, 40.75, inf, inf] D104 72.3 | E0 [26.5, 26.25, 25.5, 24.5]
+
+### Sensibilidad univariada ±50 %
+tabla        base      x1.0: D1=  60.1 D4=  39.9 D5=  58.1 C1=864 C0=864 T1=79.5 T0=100.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+tabla        delta_ia  x0.5: D1=   8.3 D4=   0.0 D5=  10.4 C1=864 C0=864 T1=67.2 T0=100.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=True H4=True
+tabla        delta_ia  x1.5: D1=  92.3 D4=  71.3 D5=  88.1 C1=864 C0=864 T1=86.8 T0=100.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+tabla        tauK      x0.5: D1=  61.7 D4=  41.5 D5=  59.7 C1=864 C0=864 T1=79.8 T0=100.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+tabla        tauK      x1.5: D1=  59.1 D4=  38.4 D5=  56.9 C1=864 C0=864 T1=79.5 T0=100.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+tabla        kappa     x0.5: D1=  50.0 D4=  28.1 D5=  58.1 C1=864 C0=864 T1=77.0 T0=95.0 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=True H4=True
+tabla        kappa     x1.5: D1=  68.8 D4=  49.5 D5=  58.1 C1=864 C0=850 T1=82.5 T0=inf | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+tabla        g         x0.5: D1=  58.3 D4=  36.0 D5=  55.1 C1=864 C0=864 T1=94.0 T0=100.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+tabla        g         x1.5: D1=  61.5 D4=  42.4 D5=  60.4 C1=864 C0=864 T1=69.8 T0=100.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+tabla        f         x0.5: D1=  98.1 D4=  83.5 D5=  98.7 C1=864 C0=802 T1=83.2 T0=inf | H1=False H2=False E4>E1=False E5>E4=True E5>E1=True H4=True
+tabla        f         x1.5: D1=  10.4 D4=   0.0 D5=   4.2 C1=864 C0=864 T1=72.2 T0=89.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+elasticidad  base      x1.0: D1=  75.1 D4=  67.2 D5=  76.6 C1=644 C0=864 T1=inf T0=102.8 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  delta_ia  x0.5: D1=  20.6 D4=   0.0 D5=  29.9 C1=864 C0=864 T1=76.5 T0=102.8 | H1=False H2=False E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  delta_ia  x1.5: D1=  85.3 D4=  84.7 D5=  87.2 C1=544 C0=864 T1=inf T0=102.8 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  tauK      x0.5: D1=  74.9 D4=  69.8 D5=  76.9 C1=632 C0=864 T1=inf T0=102.8 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  tauK      x1.5: D1=  75.4 D4=  64.6 D5=  76.2 C1=656 C0=864 T1=inf T0=102.8 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  kappa     x0.5: D1=  72.2 D4=  52.2 D5=  76.6 C1=690 C0=864 T1=inf T0=95.2 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  kappa     x1.5: D1=  77.0 D4=  73.5 D5=  76.6 C1=616 C0=681 T1=inf T0=inf | H1=True H2=False E4>E1=False E5>E4=True E5>E1=False H4=True
+elasticidad  g         x0.5: D1=  67.7 D4=  59.5 D5=  66.5 C1=608 C0=864 T1=inf T0=102.8 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=False H4=True
+elasticidad  g         x1.5: D1=  81.3 D4=  69.8 D5=  84.4 C1=679 C0=864 T1=inf T0=102.8 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  f         x0.5: D1=  92.2 D4=  91.2 D5=  95.0 C1=568 C0=539 T1=inf T0=inf | H1=False H2=False E4>E1=False E5>E4=True E5>E1=True H4=True
+elasticidad  f         x1.5: D1=  41.7 D4=   0.0 D5=  43.1 C1=864 C0=864 T1=95.5 T0=89.8 | H1=True H2=True E4>E1=False E5>E4=True E5>E1=True H4=True
+
+### Barrido de f (E1)
+tabla f=0.00: C=864 dur=86.25 D=133.1
+tabla f=0.05: C=864 dur=83.25 D=98.1
+tabla f=0.10: C=864 dur=79.50 D=60.1
+tabla f=0.15: C=864 dur=72.25 D=10.4
+tabla f=0.20: C=864 dur=63.00 D=0.0
+tabla f=0.25: C=864 dur=63.25 D=0.0
+tabla f=0.30: C=864 dur=65.75 D=0.0
+elasticidad f=0.00: C=524 dur=inf D=107.6
+elasticidad f=0.05: C=568 dur=inf D=92.2
+elasticidad f=0.10: C=644 dur=inf D=75.1
+elasticidad f=0.15: C=864 dur=95.50 D=41.7
+elasticidad f=0.20: C=864 dur=63.00 D=0.0
+elasticidad f=0.25: C=864 dur=63.00 D=0.0
+elasticidad f=0.30: C=864 dur=65.75 D=0.0
+
+### Monte Carlo, 200 corridas
+mezcla 50/50 semilla 104: H1 16.0 %  H2 12.5 %
+  cierran los 4: E0 52 %, E1 55 %
+  E0 dur p5/50/95: [[20.0, 26.75, 43.0], [18.25, 26.25, 64.75], [18.25, 26.0, inf], [18.0, 25.25, inf]]
+  E1 dur p5/50/95: [[16.0, 24.0, 41.75], [13.5, 24.0, 63.75], [11.5, 23.75, inf], [10.75, 23.25, inf]]
+  E1-E0 en 104 p5/50/95: [-136.   -0.  126.]  D E1 104: [  0.   25.6 101.6]
+  gana en 26 sem: 72 %, D(104)>D0: 48 %
+mezcla 50/50 semilla 1: H1 13.5 %  H2 10.5 %
+mezcla 50/50 semilla 2: H1 10.5 %  H2 12.5 %
+mezcla 50/50 semilla 3: H1 19.0 %  H2 10.5 %
+mezcla 50/50 semilla 4: H1 16.5 %  H2 7.5 %
+solo tabla semilla 104: H1 6.5 %  H2 6.5 %
+  cierran los 4: E0 60 %, E1 69 %
+  E0 dur p5/50/95: [[19.75, 25.75, 35.25], [18.25, 24.75, 41.5], [18.25, 24.0, 50.0], [18.0, 23.75, inf]]
+  E1 dur p5/50/95: [[16.0, 23.0, 35.0], [13.5, 21.75, 44.25], [11.5, 20.75, inf], [10.5, 20.25, inf]]
+  E1-E0 en 104 p5/50/95: [-122.    0.  143.]  D E1 104: [  0.   13.  105.6]
+  gana en 26 sem: 72 %, D(104)>D0: 44 %
+solo tabla semilla 1: H1 5.0 %  H2 5.5 %
+solo tabla semilla 2: H1 6.0 %  H2 10.5 %
+solo tabla semilla 3: H1 6.5 %  H2 8.5 %
+solo tabla semilla 4: H1 7.5 %  H2 7.5 %
+solo elasticidad semilla 104: H1 25.0 %  H2 14.5 %
+  cierran los 4: E0 42 %, E1 38 %
+  E0 dur p5/50/95: [[20.0, 29.5, 46.25], [18.25, 32.0, 77.75], [18.25, 38.5, inf], [18.0, inf, inf]]
+  E1 dur p5/50/95: [[16.75, 27.0, 48.25], [13.5, 31.25, inf], [11.75, 42.75, inf], [10.75, inf, inf]]
+  E1-E0 en 104 p5/50/95: [-151.   -0.  112.]  D E1 104: [ 0.  41.3 95.6]
+  gana en 26 sem: 72 %, D(104)>D0: 52 %
+solo elasticidad semilla 1: H1 21.0 %  H2 12.5 %
+solo elasticidad semilla 2: H1 20.0 %  H2 14.0 %
+solo elasticidad semilla 3: H1 25.0 %  H2 13.5 %
+solo elasticidad semilla 4: H1 23.0 %  H2 11.5 %

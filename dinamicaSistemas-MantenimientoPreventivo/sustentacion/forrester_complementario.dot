@@ -1,0 +1,20 @@
+digraph G {
+ graph [rankdir=LR, bgcolor="white", pad=.25, nodesep=.35, ranksep=.75, fontname="DejaVu Sans", labelloc=t, label="Forrester complementario | Niveles, flujos y dependencias"];
+ node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#F2F4F6", color="#64748B"];
+ edge [fontname="DejaVu Sans", fontsize=9, color="#B46A36", style=dashed, arrowsize=.7];
+ O [label="Operativos O\n96 equipos", shape=box, style=filled, fillcolor="#DAE9F7", color="#255D91"]; F [label="En falla F\n4 equipos", shape=box, style=filled, fillcolor="#DAE9F7", color="#255D91"];
+ S [label="Salud S\n0,85", shape=box, style=filled, fillcolor="#DAE9F7", color="#255D91"];
+ Cm [label="Costo mant. Cm\n0 USD", shape=box, style=filled, fillcolor="#DAE9F7", color="#255D91"]; Ci [label="Costo inactividad Ci\n0 USD", shape=box, style=filled, fillcolor="#DAE9F7", color="#255D91"];
+ E [label="MP efectivo MPe\n0 /mes", shape=box, style=filled, fillcolor="#DAE9F7", color="#255D91"];
+ node [shape=diamond, style=filled, fillcolor="#E9F1F9", color="#255D91"];
+ q [label="Fallas q"]; r [label="Reparación R"]; rec [label="Rec"]; deg [label="Deg"]; mp [label="cMP"]; mc [label="cMC"]; ci [label="cIn"]; de [label="Cambio MPe\n(f−MPe)/τ"];
+ node [shape=ellipse, style=filled, fillcolor="white", color="#64748B", label=""];
+ a; b; c; d; e; g;
+ edge [color="#255D91", style=solid, penwidth=2];
+ O -> q -> F -> r -> O; a -> rec -> S -> deg -> b; c -> mp -> Cm; d -> mc -> Cm; e -> ci -> Ci; g -> de -> E;
+ node [shape=box, style="rounded,filled", fillcolor="#FFF3D9", color="#AA8142", label="\N"];
+ l [label="λ = λ₀[1+σ(1−S)]"]; frac [label="F/N"]; f [label="f = 1/I (0 sin MP)"]; tr [label="Trep, C"]; delta [label="δ₀, α"]; eta [label="η"]; tau [label="τ"]; Ump [label="Ump"]; Umc [label="Umc"]; Ui [label="Ui"]; N [label="N"];
+ edge [color="#B46A36", style=dashed, penwidth=1, constraint=false];
+ S -> l; l -> q; O -> q; F -> r; tr -> r; F -> frac; N -> frac; frac -> deg; S -> deg; delta -> deg; S -> rec; E -> rec; eta -> rec; f -> de; E -> de; tau -> de; f -> mp; O -> mp; Ump -> mp; r -> mc; Umc -> mc; F -> ci; Ui -> ci;
+ legend [shape=note, label="Rectángulo azul: nivel\nRombo: flujo\nFlecha sólida: transferencia/acumulación\nFlecha punteada: información\nCambio MPe puede ser positivo o negativo", fillcolor="white"];
+}

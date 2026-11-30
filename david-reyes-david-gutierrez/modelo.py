@@ -2,14 +2,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "matplotlib"]
 # ///
-"""Comprobación de consistencia de los valores iniciales del modelo V3.
+"""Modelo de simulación (versión 5; ecuaciones y valores de la versión 3).
 
 Euler, dt = 0.25 semanas, horizonte 104 semanas. Reproduce las ecuaciones
 de la sección 4 del documento con los valores de la sección 7.
 
 Uso:  uv run modelo.py [E0 E1 ...] [--no-mostrar]
 Imprime los escenarios pedidos (todos por defecto), guarda las gráficas en
-version_4/figuras/ y las abre en pantalla (salvo con --no-mostrar).
+version_5/figuras/ y las abre en pantalla (salvo con --no-mostrar).
 """
 import argparse
 import math
@@ -92,7 +92,9 @@ def run(**over):
         if V is None:
             V = Des
         I = p["eta"] * D * (1 - r)
-        Kstar = min(1.0, max(0.0, p["K0"] + p["alpha"] * (V / V0 - 1) + p["beta"] * M - p["gamma"] * I))
+        # V5: con N = 0 no hay velocidad de referencia; el término de velocidad vale 0
+        vel = V / V0 - 1 if V0 > 0 else 0.0
+        Kstar = min(1.0, max(0.0, p["K0"] + p["alpha"] * vel + p["beta"] * M - p["gamma"] * I))
         rows.append(dict(t=t, B=B, C=C, D=D, K=K, U=U, M=M, a=a, r=r, Des=Des,
                          Gen=Gen, Pago=Pago, P=P, I=I, Kstar=Kstar, ED=e_d, mult=mult))
         if i == n:
@@ -145,7 +147,7 @@ COLOR = {"E0": "#666666", "E1": "#257de0", "E2": "#f47230", "E3": "#00b894",
 TRAZO = {"E0": "--", "E1": "-", "E2": "-.", "E3": (0, (6, 2)),
          "E4": "-.", "E5": (0, (1, 1)), "E6": (0, (6, 1, 1, 1, 1, 1))}
 TXT, TXT2, GRID = "#191919", "#666666", "#e7e7e7"
-OUT = Path(__file__).resolve().parent / "version_4" / "figuras"
+OUT = Path(__file__).resolve().parent / "version_5" / "figuras"
 
 
 def serie(rows, campo):

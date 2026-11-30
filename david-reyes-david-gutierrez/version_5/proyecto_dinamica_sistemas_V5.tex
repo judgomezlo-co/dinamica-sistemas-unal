@@ -19,6 +19,7 @@
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
 \usepackage{caption}
 \usepackage{graphicx}
 \usepackage{float}
@@ -1359,31 +1360,60 @@ Redacción y presentación (V3 a V5) & Redactar y reorganizar el documento y las
 \textbf{Errores que encontró la verificación.} Revisar lo que entregó la IA no fue un trámite. En la versión 3, la erosión de la comprensión propuesta ($\mu = 0{,}04$) duplicaba la brecha medida por Anthropic y se recalibró. En esta versión, al exigir una ecuación para cada flecha, aparecieron dos flechas del diagrama que no estaban implementadas, una polaridad equivocada y una variable ($V$) declarada como auxiliar cuando en el código es un nivel.
 
 % ==================================================================
-\section*{Referencias base}
-\addcontentsline{toc}{section}{Referencias base}
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
 % ==================================================================
 
+Se listan todas las fuentes citadas en el documento. Las URL se consultaron entre el 17 y el 28 de noviembre de 2026. Los informes de proveedores se usan solo como orden de magnitud, y las cifras tomadas de prensa o de agregadores se indican como fuente secundaria.
+
+\subsection*{Dinámica de sistemas y método}
 \begin{itemize}[leftmargin=1.2em]
-  \item Sterman, J.\,D. (2000). \emph{Business Dynamics: Systems Thinking and Modeling for a Complex World}. McGraw-Hill.
+  \item Abdel-Hamid, T. y Madnick, S.\,E. (1991). \emph{Software Project Dynamics: An Integrated Approach}. Prentice Hall.
   \item Barlas, Y. (1996). Formal aspects of model validity and validation in system dynamics. \emph{System Dynamics Review}, 12(3), 183--210.
-  \item Abdel-Hamid, T. y Madnick, S. (1991). \emph{Software Project Dynamics: An Integrated Approach}. Prentice Hall.
-  \item Boehm, B. y Basili, V.\,R. (2001). Software defect reduction top 10 list. \emph{Computer}, 34(1), 135--137. \href{https://doi.org/10.1109/2.962984}{doi:10.1109/2.962984}.
-  \item Perry, N., Srivastava, M., Kumar, D. y Boneh, D. (2023). Do users write more insecure code with AI assistants? ACM CCS. \href{https://arxiv.org/abs/2211.03622}{arXiv:2211.03622}.
-  \item Kuutila, M., Mäntylä, M., Farooq, U. y Claes, M. (2020). Time pressure in software engineering: A systematic review. \emph{Information and Software Technology}, 121, 106257. \href{https://arxiv.org/abs/1901.05771}{arXiv:1901.05771}.
-  \item Ju, A., Sajnani, H., Kelly, S. y Herzig, K. (2021). A case study of onboarding in software teams: Tasks and strategies. ICSE 2021. \href{https://arxiv.org/abs/2103.05055}{arXiv:2103.05055}.
-  \item Scale AI (2025). SWE-Bench Pro: Can AI agents solve long-horizon software engineering tasks? Scale AI. \href{https://arxiv.org/abs/2509.16941}{arXiv:2509.16941}.
-  \item METR (2025). \emph{Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity} (\href{https://online.thedailystar.net/node/3937931}{resumen}).
-  \item METR (2026). \emph{Time Horizon 1.1} (\href{https://metr.org/blog/2026-01-29-time-horizon-1-1/}{informe}).
-  \item Google Cloud DORA (2024). \emph{Accelerate State of DevOps Report} (\href{https://cloud.google.com/blog/products/devops-sre/announcing-the-2024-dora-report}{resumen}).
-  \item Google Cloud DORA (2025). \emph{State of AI-assisted Software Development} (\href{https://blog.google/technology/developers/dora-report-2025/}{resumen}).
-  \item Sonar (2026, 2027). \emph{State of Code Developer Survey} (\href{https://www.sonarsource.com/blog/state-of-code-developer-survey-report-2027/}{resumen 2027}).
-  \item LinearB (2026). \emph{Software Engineering Benchmarks Report} (\href{https://linearb.io/engineering-benchmarks/}{benchmarks}).
-  \item CodeRabbit (2025). \emph{State of AI vs Human Code Generation Report} (\href{https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report}{resumen}).
-  \item GitClear (2025). \emph{AI Copilot Code Quality} (\href{https://www.i-programmer.info/news/105-artificial-intelligence/17871-gitclear-reveals-ais-negative-impact-on-code-quality.html}{resumen}).
-  \item Curso de Dinámica de Sistemas, Administración de Sistemas Informáticos (2026). \emph{Cuaderno constructivista: 10 módulos y 30 problemas} (\href{https://dinamica-sistemas-asi.pages.dev/}{en línea}).
-  \item Schwaber, K. y Sutherland, J. (2020). \emph{The Scrum Guide} (\href{https://scrumguides.org/scrum-guide.html}{en línea}).
+  \item Curso de Dinámica de Sistemas, Administración de Sistemas Informáticos (2026). \emph{Cuaderno constructivista: 10 módulos y 30 problemas}. Universidad Nacional de Colombia, sede Manizales. \url{https://dinamica-sistemas-asi.pages.dev/}
+  \item Sterman, J.\,D. (2000). \emph{Business Dynamics: Systems Thinking and Modeling for a Complex World}. Irwin/McGraw-Hill.
 \end{itemize}
 
-Abdel-Hamid y Madnick es el antecedente clásico de dinámica de sistemas aplicada a proyectos de software; conviene citarlo en el estado del arte.
+\subsection*{Estudios empíricos sobre IA y desarrollo de software}
+\begin{itemize}[leftmargin=1.2em]
+  \item Agarwal, S., He, H. y Vasilescu, B. (2026). AI IDEs or autonomous agents? Measuring the impact of coding agents on software development. \href{https://arxiv.org/abs/2601.13597}{arXiv:2601.13597}. Paquete de replicación: \url{https://github.com/shyamagarwal13/agentic-coding-impact}
+  \item Anthropic (2026). Shen, J.\,H. y Tamkin, A. How AI impacts skill formation. \href{https://arxiv.org/abs/2601.20245}{arXiv:2601.20245}. Resumen: ``How AI assistance impacts the formation of coding skills'', \url{https://www.anthropic.com/research/AI-assistance-coding-skills}
+  \item Besker, T., Martini, A. y Bosch, J. (2019). Software developer productivity loss due to technical debt: A replication and extension study examining developers' development work. \emph{Journal of Systems and Software}, 156, 41--61. \href{https://doi.org/10.1016/j.jss.2019.06.004}{doi:10.1016/j.jss.2019.06.004}
+  \item Boehm, B. y Basili, V.\,R. (2001). Software defect reduction top 10 list. \emph{Computer}, 34(1), 135--137. \href{https://doi.org/10.1109/2.962984}{doi:10.1109/2.962984}
+  \item Cui, Z., Demirer, M., Jaffe, S., Musolff, L., Peng, S. y Salz, T. (2025). The effects of generative AI on high-skilled work: Evidence from three field experiments with software developers. \emph{Management Science}. \href{https://doi.org/10.1287/mnsc.2025.00535}{doi:10.1287/mnsc.2025.00535}. Versión de trabajo: \url{https://papers.ssrn.com/abstract=4945566}
+  \item He, H., Miller, C., Agarwal, S., Kästner, C. y Vasilescu, B. (2026). Speed at the cost of quality: How Cursor AI increases short-term velocity and long-term complexity in open-source projects. En \emph{23rd International Conference on Mining Software Repositories (MSR '26)}. \href{https://arxiv.org/abs/2511.04427}{arXiv:2511.04427}
+  \item Ju, A., Sajnani, H., Kelly, S. y Herzig, K. (2021). A case study of onboarding in software teams: Tasks and strategies. En \emph{ICSE 2021}. \href{https://arxiv.org/abs/2103.05055}{arXiv:2103.05055}
+  \item Kuutila, M., Mäntylä, M., Farooq, U. y Claes, M. (2020). Time pressure in software engineering: A systematic review. \emph{Information and Software Technology}, 121, 106257. \href{https://arxiv.org/abs/1901.05771}{arXiv:1901.05771}
+  \item Li, H., Zhang, H. y Hassan, A.\,E. (2025). The rise of AI teammates in software engineering (SE) 3.0: How autonomous coding agents are reshaping software engineering. \href{https://arxiv.org/abs/2507.15003}{arXiv:2507.15003}. Dataset AIDev: \url{https://github.com/SAILResearch/AI_Teammates_in_SE3}
+  \item METR (2025). Becker, J., Rush, N., Barnes, B. y Rein, D. Measuring the impact of early-2025 AI on experienced open-source developer productivity. \href{https://arxiv.org/abs/2507.09089}{arXiv:2507.09089}. \url{https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/}
+  \item Perry, N., Srivastava, M., Kumar, D. y Boneh, D. (2023). Do users write more insecure code with AI assistants? En \emph{ACM CCS 2023}. \href{https://arxiv.org/abs/2211.03622}{arXiv:2211.03622}
+\end{itemize}
+
+\subsection*{Informes técnicos, encuestas y benchmarks}
+\begin{itemize}[leftmargin=1.2em]
+  \item CodeRabbit (2025). \emph{State of AI vs Human Code Generation Report}. \url{https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report}
+  \item Dalal, V., Krishnakanthan, K., Münstermann, B. y Patenge, R. (2020). \emph{Tech debt: Reclaiming tech equity}. McKinsey Digital. \url{https://www.mckinsey.com/capabilities/tech-and-ai/our-insights/tech-debt-reclaiming-tech-equity} (citado como McKinsey).
+  \item Google Cloud DORA (2024). \emph{Accelerate State of DevOps Report 2024}. \url{https://cloud.google.com/blog/products/devops-sre/announcing-the-2024-dora-report}
+  \item Google Cloud DORA (2025). \emph{State of AI-assisted Software Development}. \url{https://blog.google/technology/developers/dora-report-2025/}
+  \item GitClear (2025). Harding, W. \emph{AI Copilot Code Quality: 2025 Look Back at 12 Months of Data}. \url{https://www.gitclear.com/ai_assistant_code_quality_2025_research}. Resumen (fuente secundaria): \url{https://www.i-programmer.info/news/105-artificial-intelligence/17871-gitclear-reveals-ais-negative-impact-on-code-quality.html}
+  \item GitClear (2026). \emph{The Maintainability Gap: AI Code Quality in 2026}. \url{https://gitclear.com/the_ai_code_quality_maintainability_gap}
+  \item GitLab (s.\,f.). \emph{How to accelerate developer onboarding (and why it matters)}. The Source. \url{https://about.gitlab.com/the-source/platform/how-to-accelerate-developer-onboarding-and-why-it-matters/}
+  \item LinearB (2025). \emph{Metrics community benchmarks}. \url{https://linearb.helpdocs.io/article/d2v8kqzxzd-metrics-community-benchmarks}
+  \item LinearB (2026). \emph{Software Engineering Benchmarks Report}. \url{https://linearb.io/engineering-benchmarks/}
+  \item METR (2026). \emph{Time Horizon 1.1}. \url{https://metr.org/blog/2026-01-29-time-horizon-1-1/}
+  \item Scale AI (2025). SWE-Bench Pro: Can AI agents solve long-horizon software engineering tasks? \href{https://arxiv.org/abs/2509.16941}{arXiv:2509.16941}. Tablero: \url{https://scaleapi.github.io/SWE-bench_Pro-os}. Lectura del tablero de septiembre de 2026 (fuente secundaria): \url{https://www.morphllm.com/swe-bench-pro}
+  \item Sonar (2026). \emph{State of Code Developer Survey: The current reality of AI coding} (trabajo de campo de octubre de 2025). \url{https://www.sonarsource.com/blog/state-of-code-developer-survey-report-the-current-reality-of-ai-coding/}
+  \item Sonar (2027). \emph{State of Code Developer Survey 2027} (trabajo de campo de septiembre de 2026). \url{https://www.sonarsource.com/blog/state-of-code-developer-survey-report-2027/}
+  \item Stack Overflow (2024). \emph{2024 Developer Survey}. \url{https://survey.stackoverflow.co/2024/}
+  \item Stack Overflow (2025). \emph{2025 Developer Survey}. \url{https://survey.stackoverflow.co/2025/}
+  \item Stack Overflow (2026). \emph{2026 Developer Survey}. Cifras tomadas de prensa (fuente secundaria): \url{https://www.theregister.com/a/5301662}
+  \item Stripe (2018). \emph{The Developer Coefficient}. \url{https://stripe.com/files/reports/the-developer-coefficient.pdf}
+\end{itemize}
+
+\subsection*{Guías de práctica y documentación}
+\begin{itemize}[leftmargin=1.2em]
+  \item Schwaber, K. y Sutherland, J. (2020). \emph{The Scrum Guide}. \url{https://scrumguides.org/scrum-guide.html}
+  \item SonarSource (s.\,f.). \emph{Metric definitions}. Documentación de SonarQube 9.7. \url{https://docs.sonarsource.com/sonarqube/9.7/user-guide/metric-definitions}
+\end{itemize}
 
 \end{document}

@@ -129,3 +129,15 @@ Ajusten esta parte a cómo la usaron realmente. Según el documento (sección 11
 - Se usó IA para buscar fuentes, proponer cálculos, programar los scripts, generar los diagramas y redactar.
 - Cada cifra quedó con su URL. Cada línea de código se cotejó con una ecuación. Cada flecha se cotejó con su término y su fuente.
 - La verificación encontró errores reales: μ = 0,04 duplicaba la brecha medida; dos flechas no tenían ecuación; la polaridad deuda → pago estaba invertida; V era un nivel y estaba declarada como auxiliar.
+
+---
+
+## 7. Referencias citadas en esta guía
+
+La lista completa, con las URL, está en la sección *Referencias* de `proyecto_dinamica_sistemas_V5.pdf`.
+
+- Anthropic (2026). Shen, J. H. y Tamkin, A. *How AI impacts skill formation*. [arXiv:2601.20245](https://arxiv.org/abs/2601.20245)
+- Boehm, B. y Basili, V. R. (2001). Software defect reduction top 10 list. *Computer*, 34(1), 135–137. [doi:10.1109/2.962984](https://doi.org/10.1109/2.962984)
+- CodeRabbit (2025). [*State of AI vs Human Code Generation Report*](https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report).
+- Cui, Z., Demirer, M., Jaffe, S., Musolff, L., Peng, S. y Salz, T. (2025). The effects of generative AI on high-skilled work. *Management Science*. [doi:10.1287/mnsc.2025.00535](https://doi.org/10.1287/mnsc.2025.00535)
+- He, H., Miller, C., Agarwal, S., Kästner, C. y Vasilescu, B. (2026). Speed at the cost of quality: How Cursor AI increases short-term velocity and long-term complexity in open-source projects. MSR '26. [arXiv:2511.04427](https://arxiv.org/abs/2511.04427)

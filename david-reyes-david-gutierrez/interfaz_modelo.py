@@ -5,7 +5,7 @@
 # [tool.uv]
 # python-preference = "only-managed"
 # ///
-"""Interfaz gráfica del modelo V3: ajustar valores, simular y ver las gráficas.
+"""Interfaz gráfica del modelo (versión 5): ajustar valores, simular y ver las gráficas.
 
 Uso:  uv run interfaz_modelo.py
 Usa las ecuaciones y figuras de modelo.py. Los cambios solo viven en la
@@ -203,7 +203,7 @@ class Control:
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Modelo V3 · Agentes de IA, deuda técnica y confianza")
+        self.title("Modelo V5 · Agentes de IA, deuda técnica y confianza")
         self.geometry(f"{min(1400, self.winfo_screenwidth() - 40)}x"
                       f"{min(860, self.winfo_screenheight() - 100)}")
         self.minsize(900, 560)

@@ -2,12 +2,12 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy", "matplotlib"]
 # ///
-"""Cifras de la sección de resultados del documento V4.
+"""Cifras de la sección de resultados del documento V5.
 
 Uso:  uv run resultados.py
 Corre los experimentos de la sección 5.2 y las pruebas numéricas de la 6.4
 con modelo.py, e imprime las cifras que cita el documento. Guarda la
-figura 10 (sensibilidad) en version_4/figuras/.
+figura 10 (sensibilidad) en version_5/figuras/.
 """
 import matplotlib
 matplotlib.use("Agg")

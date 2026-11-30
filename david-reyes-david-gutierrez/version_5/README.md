@@ -7,7 +7,7 @@ La versión 5 prepara el proyecto para la exposición y la sustentación con la 
 | Archivo | Qué es |
 |---|---|
 | `proyecto_dinamica_sistemas_V5.tex` / `.pdf` | Documento actualizado. La tabla 1 indica dónde se responde cada criterio de la rúbrica |
-| `presentacion.html` | Diapositivas autocontenidas para la exposición de 20 minutos (19 diapositivas y 7 de respaldo) |
+| `presentacion.html` | Diapositivas autocontenidas para la exposición de 20 minutos (19 diapositivas, una de referencias y 7 de respaldo) |
 | `guia_sustentacion.md` | Preparación para las preguntas individuales (I1 a I3), con predicciones ya verificadas |
 | `modelo/modelo.py` | Ecuaciones, escenarios y figuras 01 a 09 |
 | `modelo/resultados.py` | Cifras de las tablas de resultados y figura 10 |
@@ -33,6 +33,7 @@ La versión 5 prepara el proyecto para la exposición y la sustentación con la 
   - Paso de integración, de Δt = 1 a 0,125.
 - **G5. Escenarios, límites y conclusiones.** Respuesta concreta a la pregunta. Los límites ahora dicen hacia dónde sesgan los resultados.
 - **G6. Claridad y tiempo.** La presentación tiene un plan de 18:35 y un cronómetro que avisa si el grupo se atrasa.
+- **Referencias.** La sección *Referencias* del documento lista todas las fuentes citadas, con autores, año, título y DOI, arXiv o URL. Está separada en método, estudios empíricos, informes y guías. La presentación tiene una diapositiva de referencias (la 20) y la guía de sustentación lista las que cita.
 - **Uso de IA.** Sección 11 del documento y diapositiva 18. **Revísenla y ajústenla a cómo usaron la IA realmente.**
 
 ## Cómo usar la presentación

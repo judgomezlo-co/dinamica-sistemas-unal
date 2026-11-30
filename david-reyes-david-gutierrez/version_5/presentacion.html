@@ -58,6 +58,9 @@
   .bajo.dos { grid-template-columns: 1.1fr 1fr; }
   .bajo p, .bajo li { font-size: 16.5px; margin: 0 0 4px; line-height: 1.33; }
   table.grande { font-size: 18.5px; } table.grande td, table.grande th { padding: 9px 10px; }
+  h4.refh { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--azul); }
+  ul.refs { margin: 0 0 10px; padding-left: 16px; } ul.refs li { font-size: 14px; line-height: 1.3; margin: 0 0 5px; }
+  .refnota { font-size: 12px; color: var(--txt2); margin: 4px 0 0; }
   aside.notas { display: none; }
   /* barra de control */
   #barra { position: fixed; left: 0; right: 0; bottom: 0; height: 30px; background: rgba(20,20,20,.92); color: #ddd; font-size: 13px; display: flex; align-items: center; gap: 18px; padding: 0 14px; z-index: 10; transition: opacity .3s; }
@@ -946,8 +949,19 @@
   <div class="sec">Preguntas</div>
   <h1>Gracias</h1>
   <p class="sub">Modelo en <code>version_5/modelo/</code>: <code>modelo.py</code> (ecuaciones y figuras), <code>verificacion.py</code> (comprobaciones), <code>interfaz_modelo.py</code> (en vivo).</p>
-  <p class="peq" style="color:var(--txt2)">Diapositivas de respaldo a continuación: H2, H3, barrido de f, Monte Carlo y escenarios.</p>
+  <p class="peq" style="color:var(--txt2)">A continuación: referencias y diapositivas de respaldo (H2, H3, barrido de f, Monte Carlo y escenarios).</p>
   <aside class="notas">Fin de la exposición. Las siguientes son de respaldo para las preguntas.</aside>
+</section>
+
+<!-- Referencias -->
+<section class="slide" data-t="0" data-who="Referencias">
+  <div class="sec">Referencias</div>
+  <h2 style="font-size:28px">Referencias</h2>
+  <div class="cuerpo" style="gap:28px">
+    <div class="col"><h4 class="refh">Estudios empíricos</h4><ul class="refs"><li>Agarwal, S., He, H. y Vasilescu, B. (2026). AI IDEs or autonomous agents? arXiv:2601.13597.</li><li>Anthropic (2026). Shen, J. H. y Tamkin, A. How AI impacts skill formation. arXiv:2601.20245.</li><li>Besker, T., Martini, A. y Bosch, J. (2019). Software developer productivity loss due to technical debt. <i>J. Systems and Software</i>, 156, 41–61.</li><li>Boehm, B. y Basili, V. R. (2001). Software defect reduction top 10 list. <i>Computer</i>, 34(1), 135–137.</li><li>Cui, Z., Demirer, M., Jaffe, S., Musolff, L., Peng, S. y Salz, T. (2025). The effects of generative AI on high-skilled work. <i>Management Science</i>. doi:10.1287/mnsc.2025.00535.</li><li>He, H., Miller, C., Agarwal, S., Kästner, C. y Vasilescu, B. (2026). Speed at the cost of quality: How Cursor AI increases short-term velocity and long-term complexity. MSR '26. arXiv:2511.04427.</li><li>Ju, A., Sajnani, H., Kelly, S. y Herzig, K. (2021). A case study of onboarding in software teams. ICSE 2021.</li><li>Kuutila, M., Mäntylä, M., Farooq, U. y Claes, M. (2020). Time pressure in software engineering. <i>Inf. Softw. Technol.</i>, 121, 106257.</li><li>Li, H., Zhang, H. y Hassan, A. E. (2025). The rise of AI teammates in SE 3.0 (dataset AIDev). arXiv:2507.15003.</li><li>METR (2025). Becker, J., Rush, N., Barnes, B. y Rein, D. Measuring the impact of early-2025 AI on experienced open-source developer productivity. arXiv:2507.09089.</li><li>Perry, N., Srivastava, M., Kumar, D. y Boneh, D. (2023). Do users write more insecure code with AI assistants? ACM CCS.</li></ul></div>
+    <div class="col"><h4 class="refh">Dinámica de sistemas y método</h4><ul class="refs"><li>Abdel-Hamid, T. y Madnick, S. E. (1991). <i>Software Project Dynamics: An Integrated Approach</i>. Prentice Hall.</li><li>Barlas, Y. (1996). Formal aspects of model validity and validation in system dynamics. <i>System Dynamics Review</i>, 12(3), 183–210.</li><li>Sterman, J. D. (2000). <i>Business Dynamics</i>. Irwin/McGraw-Hill.</li><li>Curso de Dinámica de Sistemas, ASI (2026). <i>Cuaderno constructivista</i>. dinamica-sistemas-asi.pages.dev</li></ul><h4 class="refh">Informes, encuestas, benchmarks y guías</h4><ul class="refs"><li>CodeRabbit (2025). <i>State of AI vs Human Code Generation Report</i>.</li><li>Dalal, V. et al. (2020). <i>Tech debt: Reclaiming tech equity</i>. McKinsey Digital.</li><li>Google Cloud DORA (2024, 2025). <i>Accelerate State of DevOps</i>; <i>State of AI-assisted Software Development</i>.</li><li>GitClear (2025, 2026). <i>AI Copilot Code Quality</i>; <i>The Maintainability Gap</i>.</li><li>GitLab (s. f.). <i>How to accelerate developer onboarding</i>.</li><li>LinearB (2025, 2026). <i>Software Engineering Benchmarks</i>.</li><li>METR (2026). <i>Time Horizon 1.1</i>.</li><li>Scale AI (2025). SWE-Bench Pro. arXiv:2509.16941 y tablero público.</li><li>Sonar (2026, 2027). <i>State of Code Developer Survey</i>.</li><li>Stack Overflow (2024, 2025, 2026). <i>Developer Survey</i>.</li><li>Stripe (2018). <i>The Developer Coefficient</i>.</li><li>Schwaber, K. y Sutherland, J. (2020). <i>The Scrum Guide</i>. · SonarSource (s. f.). <i>Metric definitions</i>, SonarQube 9.7.</li></ul>
+      <p class="refnota">URL completas en la sección Referencias del documento. Informes de proveedores: solo orden de magnitud.</p></div>
+  </div>
 </section>
 
 <!-- Respaldo -->

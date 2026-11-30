@@ -5,10 +5,12 @@
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python)](https://python.org)
 [![Vensim](https://img.shields.io/badge/Model-Vensim%20.mdl-orange?style=for-the-badge)](#)
 [![Web App](https://img.shields.io/badge/Simulador-HTML5%20%7C%20JS-yellow?style=for-the-badge)](#)
+[![Render Live Demo](https://img.shields.io/badge/Render-Demo%20en%20Vivo-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://matenimientopreventivo-simulacion.onrender.com/)
 
 > **Proyecto Académico de Dinámica de Sistemas**  
-> **Autores:** Diego Aristizábal & Ana María Suárez  
-> **Fecha:** Noviembre de 2026
+> **Autores:** [Diego Aristizábal](https://github.com/diego-col-un) & [Ana María Suárez](https://github.com/anasuarezmo)  
+> **Fecha:** Noviembre de 2026  
+> **🌐 Demo Interactiva en Producción:** [https://matenimientopreventivo-simulacion.onrender.com/](https://matenimientopreventivo-simulacion.onrender.com/)
 
 ---
 
@@ -183,10 +185,14 @@ python scripts/generar_pdf_explicacion.py
 ```
 
 ### 2. Simulador Web Interactivo
-No requiere instalación de servidores ni paquetes de Node.js:
-1. Navega a `simulador-mantenimiento/simulador-mantenimiento/`.
-2. Abre el archivo `index.html` en cualquier navegador web moderno (Chrome, Edge, Firefox, Safari).
-3. Utiliza los controles deslizantes para modificar parámetros en tiempo real, visualizar la simulación paso a paso o solicitar diagnósticos contextuales mediante la integración LLM.
+- 🌐 **Despliegue en la Nube (Demo en Vivo):**  
+  Accede al simulador interactivo directamente desde tu navegador en Render:  
+  👉 **[https://matenimientopreventivo-simulacion.onrender.com/](https://matenimientopreventivo-simulacion.onrender.com/)**
+
+- 💻 **Ejecución Local (Sin servidores ni dependencias):**
+  1. Navega a `simulador-mantenimiento/simulador-mantenimiento/`.
+  2. Abre el archivo `index.html` en cualquier navegador web moderno (Chrome, Edge, Firefox, Safari).
+  3. Utiliza los controles deslizantes para modificar parámetros en tiempo real, visualizar la simulación paso a paso o solicitar diagnósticos contextuales mediante la integración LLM.
 
 ### 3. Modelo Vensim
 Abre el archivo `documento.mdl` directamente en **Vensim PLE / DSS** para inspeccionar las ecuaciones (el archivo no incluye un esquema gráfico editable), ejecutar simulaciones con la herramienta `SyntheSim` o exportar conjuntos de datos `.vdfx`.
@@ -197,8 +203,8 @@ Abre el archivo `documento.mdl` directamente en **Vensim PLE / DSS** para inspec
 
 Este trabajo fue desarrollado para la asignatura de **Dinámica de Sistemas** en la **Universidad Nacional de Colombia**:
 
-- **Diego Aristizábal**
-- **Ana María Suárez**
+- **Diego Aristizábal** — [![GitHub](https://img.shields.io/badge/GitHub-diego--col--un-181717?style=flat&logo=github)](https://github.com/diego-col-un)
+- **Ana María Suárez** — [![GitHub](https://img.shields.io/badge/GitHub-anasuarezmo-181717?style=flat&logo=github)](https://github.com/anasuarezmo)
 
 *Noviembre de 2026.*
 

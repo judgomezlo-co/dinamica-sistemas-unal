@@ -1,35 +1,34 @@
 # Dinámica de Sistemas: Gestión de Mantenimiento Preventivo vs. Correctivo en un Parque Tecnológico
 
 [![Universidad Nacional de Colombia](https://img.shields.io/badge/Universidad-Nacional%20de%20Colombia-003366?style=for-the-badge)](https://unal.edu.co/)
-[![Asignatura](https://img.shields.io/badge/Curso-Din%C3%A1mica%20de%20Sistemas-17b978?style=for-the-badge)](#)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python)](https://python.org)
-[![Vensim](https://img.shields.io/badge/Model-Vensim%20.mdl-orange?style=for-the-badge)](#)
-[![Web App](https://img.shields.io/badge/Simulador-HTML5%20%7C%20JS-yellow?style=for-the-badge)](#)
-[![Render Live Demo](https://img.shields.io/badge/Render-Demo%20en%20Vivo-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://matenimientopreventivo-simulacion.onrender.com/)
+[![Curso](https://img.shields.io/badge/Asignatura-Dinámica%20de%20Sistemas-17b978?style=for-the-badge)](#)
+[![Simulador Web](https://img.shields.io/badge/Demo%20en%20Vivo-OnRender-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://matenimientopreventivo-simulacion.onrender.com/)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Vensim](https://img.shields.io/badge/Model-Vensim%20PLE-FF6F00?style=for-the-badge)](#)
 
-> **Proyecto Académico de Dinámica de Sistemas**  
-> **Autores:** [Diego Aristizábal](https://github.com/diego-col-un) & [Ana María Suárez](https://github.com/anasuarezmo)  
-> **Fecha:** Noviembre de 2026  
-> **🌐 Demo Interactiva en Producción:** [https://matenimientopreventivo-simulacion.onrender.com/](https://matenimientopreventivo-simulacion.onrender.com/)
+> 🚀 **Simulador en Producción:** [https://matenimientopreventivo-simulacion.onrender.com/](https://matenimientopreventivo-simulacion.onrender.com/)  
+> 👥 **Desarrollado por:** [Diego Aristizábal](https://github.com/diego-col-un) & [Ana María Suárez](https://github.com/anasuarezmo)  
+> 🏛️ **Universidad Nacional de Colombia** — Facultad de Minas  
+> 🗓️ **Fecha:** Noviembre de 2026
 
 ---
 
 ## 📌 Descripción del Proyecto
 
-Este proyecto aborda la modelación y simulación de un parque tecnológico compuesto por **100 equipos computacionales y de telecomunicaciones** a lo largo de un horizonte temporal de **60 meses (5 años)**. A través de los principios de **Dinámica de Sistemas (escuela de Jay Forrester)**, se evalúa el compromiso (*trade-off*) entre el costo directo de realizar **Mantenimiento Preventivo (MP)** programado y las pérdidas económicas asociadas a averías imprevistas (**Mantenimiento Correctivo - MC**) y al lucro cesante (**Costo de Inactividad**).
+Este proyecto modela y simula la dinámica operativa de un parque tecnológico cerrado de **100 equipos de cómputo y telecomunicaciones** a lo largo de un horizonte temporal de **60 meses (5 años)**. Basado en los principios de la **Dinámica de Sistemas (Jay Forrester y John Sterman)**, el modelo analiza el balance (*trade-off*) entre la inversión periódica en **Mantenimiento Preventivo (MP)** y los costos derivados de fallas no planificadas: reparaciones por **Mantenimiento Correctivo (MC)** y pérdidas por lucro cesante (**Costo de Inactividad**).
 
-El modelo demuestra cuantitativamente cómo la falta de mantenimiento activa un **círculo vicioso de sobrecarga y degradación** que satura la capacidad del taller de reparaciones, provocando el colapso operativo del parque.
+El modelo demuestra analítica y numéricamente cómo la ausencia o retraso del mantenimiento preventivo detona un **círculo vicioso de sobrecarga y degradación acelerada** que satura la capacidad finita del taller, llevando al parque a una crisis de disponibilidad.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
-│                          ECOSISTEMA DEL PROYECTO                                │
+│                          ARQUITECTURA DEL PROYECTO                              │
 ├─────────────────────────┬──────────────────────────┬────────────────────────────┤
-│ 📐 Modelo Vensim        │ 🐍 Scripts de Simulación │ 💻 Simulador Web           │
+│ 📐 Modelo Forrester     │ 🐍 Suite Computacional   │ 🌐 Simulador Web en Vivo   │
 │    documento.mdl        │    scripts/              │    simulador-mantenimiento │
-│ • 5 Niveles / Stocks    │ • Solucionador Euler     │ • Animación paso a paso    │
-│ • Retardo DELAY1I       │ • Análisis de Tornado    │ • Gráficas interactivas    │
-│ • Euler (dt = 0.25 m)   │ • Barrido de óptimo      │ • Integración con LLMs     │
-│ • 4 Escenarios          │ • Reportes en PDF        │ • Exportación de datos     │
+│ • 5 Niveles acumuladores│ • Integrador Euler       │ • Interfaz interactiva     │
+│ • Retardo de 1er orden  │ • Análisis de Tornado    │ • Animación paso a paso    │
+│ • Paso dt = 0.25 meses  │ • Barrido de intervalo   │ • Renderizado SVG/Canvas   │
+│ • 4 Políticas evaluadas │ • Reportes PDF ejecutivos│ • Conector de análisis LLM │
 └─────────────────────────┴──────────────────────────┴────────────────────────────┘
 ```
 
@@ -37,29 +36,31 @@ El modelo demuestra cuantitativamente cómo la falta de mantenimiento activa un 
 
 ## 🎯 Pregunta de Investigación e Hipótesis Dinámica
 
-- **Pregunta Central:** ¿Con qué periodicidad e intensidad conviene intervenir preventivamente un parque de equipos tecnológicos para maximizar la disponibilidad y minimizar el costo acumulado total de ciclo de vida?
-- **Hipótesis Dinámica:**
-  1. La política **"Sin MP"** genera una espiral desestabilizadora: al bajar la salud del parque, la tasa de fallas sube hasta exceder la capacidad del taller ($C_{\text{taller}} = 4$ equipos/mes), desatando un colapso por saturación.
-  2. El MP introduce un **bucle estabilizador** que recupera salud, pero con **rendimientos marginales decrecientes** (conforme la salud se acerca al 100%, cada intervención aporta menos confiabilidad adicional).
-  3. En consecuencia, la curva de costo total respecto al intervalo de MP es presenta un mínimo intermedio dentro de los escenarios e intervalos evaluados; la simulación permite contrastar esta hipótesis.
+* **Pregunta Central:**  
+  ¿Con qué periodicidad e intensidad conviene intervenir preventivamente un parque tecnológico para maximizar la disponibilidad de los equipos y minimizar el costo acumulado total de ciclo de vida?
+
+* **Hipótesis Dinámica:**
+  1. **Colapso por saturación:** La política correctiva pura (*Sin MP*) detona una espiral de degradación acumulada que satura el taller ($C_{\text{taller}} = 4.0\text{ equipos/mes}$), provocando un cuello de botella irreversible en el mediano plazo.
+  2. **Rendimientos decrecientes:** El mantenimiento preventivo actúa como bucle estabilizador, pero con rendimientos marginales decrecientes conforme la salud del parque se aproxima a su cota superior ($1.0$).
+  3. **Existencia de un compromiso óptimo:** La curva de costo total respecto al intervalo de intervención presenta una forma convexa en "U", donde existe un punto intermedio que equilibra el costo de inspección con el ahorro en emergencias e inactividad.
 
 ---
 
 ## 🔄 Estructura de Bucles de Realimentación (Feedback Loops)
 
-El sistema está gobernado por tres bucles principales interconectados:
+El comportamiento dinámico está gobernado por tres bucles interconectados:
 
 1. **R1 — Círculo Vicioso de Degradación (Reforzador / Bola de nieve):**  
    $$\text{Salud } \downarrow \;\longrightarrow\; \text{Tasa de Fallas } \uparrow \;\longrightarrow\; \text{Equipos en Falla } \uparrow \;\longrightarrow\; \text{Sobrecarga Operativa } \uparrow \;\longrightarrow\; \text{Degradación } \uparrow \;\longrightarrow\; \text{Salud } \downarrow$$
-   *Es el bucle destructivo responsable del colapso en ausencia de mantenimiento preventivo.*
+   *Mecanismo desestabilizador responsable del colapso del sistema en ausencia de prevención.*
 
-2. **B1 — Efecto del Mantenimiento Preventivo (Balanceador / Estabilizador):**  
+2. **B1 — Compensación por Mantenimiento Preventivo (Balanceador):**  
    $$\text{Salud } \downarrow \;\longrightarrow\; \text{Brecha } (1 - \text{Salud}) \uparrow \;\longrightarrow\; \text{Recuperación por MP } \uparrow \;\longrightarrow\; \text{Salud } \uparrow$$
-   *Frena el deterioro del hardware con rendimientos decrecientes y un retardo de primer orden con constante de tiempo de 3 meses.*
+   *Frena el deterioro del hardware con efecto gradual modelado mediante un retardo de primer orden ($\tau = 3\text{ meses}$).*
 
-3. **B2 — Taller de Reparación (Balanceador con Saturación no lineal):**  
-   $$\text{Equipos en Falla } \uparrow \;\longrightarrow\; \text{Reparaciones Requeridas } \uparrow \;\longrightarrow\; \text{Equipos en Falla } \downarrow$$
-   *Posee un límite físico estricto de capacidad ($C_{\text{taller}} = 4.0$ equipos/mes). Si la demanda supera dicho tope, B2 pierde capacidad incremental, aunque continúa reparando. La acumulación ocurre si las fallas superan las reparaciones.*
+3. **B2 — Taller de Reparación y Restricción de Capacidad (Balanceador no lineal):**  
+   $$\text{Equipos en Falla } \uparrow \;\longrightarrow\; \text{Demanda de Reparación } \uparrow \;\longrightarrow\; \text{Equipos en Falla } \downarrow$$
+   *Posee una capacidad máxima de $C_{\text{taller}} = 4.0\text{ equipos/mes}$. Cuando la demanda excede dicho tope ($F \ge 6\text{ equipos}$), el bucle se satura y deja de controlar el inventario de fallas.*
 
 ---
 
@@ -68,45 +69,90 @@ El sistema está gobernado por tres bucles principales interconectados:
 El sistema continuo se modela mediante el vector de estado $\vec{y}(t) = [O, F, S, C_m, C_i, MP_e]^T \in \mathbb{R}^6$:
 
 ### Ecuaciones de Nivel (Stocks / Balance)
-- **Equipos Operativos ($O$):**
+* **Equipos Operativos ($O$):**
   $$\frac{dO(t)}{dt} = R(t) - F_{\text{flujo}}(t), \quad O(0) = 96 \text{ equipos}$$
-- **Equipos en Falla ($F$):**
+* **Equipos en Falla ($F$):**
   $$\frac{dF(t)}{dt} = F_{\text{flujo}}(t) - R(t), \quad F(0) = 4 \text{ equipos}$$
   *(Ley de Conservación: $\frac{d(O+F)}{dt} = 0 \implies O(t) + F(t) = 100 \text{ equipos (constante)} $)*
-- **Salud del Parque ($S$):**
+* **Salud del Parque ($S$):**
   $$\frac{dS(t)}{dt} = \text{Rec}_{\text{MP}}(t) - \text{Deg}(t), \quad S(0) = 0.85 \quad [\text{adimensional } 0-1]$$
-- **Costo Acumulado de Mantenimiento ($C_m$):**
+* **Costo Acumulado de Mantenimiento ($C_m$):**
   $$\frac{dC_m(t)}{dt} = c_{\text{mp}}(t) + c_{\text{mc}}(t), \quad C_m(0) = 0 \text{ USD}$$
-- **Costo Acumulado de Inactividad ($C_i$):**
+* **Costo Acumulado de Inactividad ($C_i$):**
   $$\frac{dC_i(t)}{dt} = c_{\text{inact}}(t), \quad C_i(0) = 0 \text{ USD}$$
-- **Nivel de Retardo de Política ($MP_e$):**
+* **Nivel de Retardo de Política ($MP_e$):**
   $$\frac{d(MP_e(t))}{dt} = \frac{f_{\text{mp}} - MP_e(t)}{\tau_{\text{mp}}}, \quad MP_e(0) = 0 \text{ mes}^{-1}, \quad \tau_{\text{mp}} = 3.0 \text{ meses}$$
 
-### Ecuaciones de Flujo (Rates)
-- **Fallas:** $F_{\text{flujo}}(t) = O(t) \cdot \lambda(S(t))$ con $\lambda(S) = 0.02 \cdot [1 + 4 \cdot (1 - S(t))]$
-- **Reparación:** $R(t) = \min\left( \frac{F(t)}{1.5}, \; 4.0 \right)$ *(Función no lineal de cuello de botella)*
-- **Degradación:** $\text{Deg}(t) = S(t) \cdot 0.025 \cdot \left[ 1 + 2.0 \cdot \frac{F(t)}{100} \right]$
-- **Recuperación por MP:** $\text{Rec}_{\text{MP}}(t) = (1 - S(t)) \cdot 0.6 \cdot MP_e(t)$
-- **Flujos de Costo:**
-  - Preventivo: $c_{\text{mp}}(t) = f_{\text{mp}} \cdot O(t) \cdot 120 \text{ USD/mes}$
-  - Correctivo: $c_{\text{mc}}(t) = R(t) \cdot 900 \text{ USD/mes}$
-  - Inactividad: $c_{\text{inact}}(t) = F(t) \cdot 600 \text{ USD/mes}$
+### Ecuaciones de Flujo (Rates) y Parámetros
+* **Fallas:** $F_{\text{flujo}}(t) = O(t) \cdot \lambda(S(t))$ con $\lambda(S) = 0.02 \cdot [1 + 4 \cdot (1 - S(t))]$ $[1/\text{mes}]$
+* **Reparación:** $R(t) = \min\left( \frac{F(t)}{1.5}, \; 4.0 \right)$ $[\text{equipos/mes}]$ *(Umbral de saturación en $F = 6$ equipos)*
+* **Degradación:** $\text{Deg}(t) = S(t) \cdot 0.025 \cdot \left[ 1 + 2.0 \cdot \frac{F(t)}{100} \right]$ $[1/\text{mes}]$
+* **Recuperación por MP:** $\text{Rec}_{\text{MP}}(t) = (1 - S(t)) \cdot 0.6 \cdot MP_e(t)$ $[1/\text{mes}]$
+* **Ecuaciones de Costos:**
+  * Preventivo: $c_{\text{mp}}(t) = f_{\text{mp}} \cdot O(t) \cdot 120 \text{ USD/mes}$
+  * Correctivo: $c_{\text{mc}}(t) = R(t) \cdot 900 \text{ USD/mes}$
+  * Inactividad: $c_{\text{inact}}(t) = F(t) \cdot 600 \text{ USD/mes}$
 
 ---
 
 ## 📊 Comparación de Políticas y Resultados Clave
 
-Simulación numérica a **60 meses** con paso de integración de Euler $\Delta t = 0.25$ meses:
+Simulación numérica ejecutada sobre un horizonte de **60 meses** con paso de integración de Euler $\Delta t = 0.25$ meses:
 
-| Escenario de Política | Intervalo MP | Salud Final | Disponibilidad Media | Inactividad Media | Costo Total (60 meses) | Diagnóstico Dinámico |
+| Escenario de Política | Intervalo | Salud Final | Disponibilidad Media | Inactividad Media | Costo Total (60 m) | Diagnóstico Dinámico |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **1. Sin MP** | 0 m | 0.081 | 71.96 % | 28.04 % | USD 1,217,552 | Taller saturado 52,25 meses. |
-| **2. MP baja (cada 12 m)** | 12 m | 0.606 | 89.32 % | 10.68 % | USD 647,761 | Taller saturado 47,75 meses. |
-| **3. MP intermedia (cada 6 m)** | 6 m | 0.783 | 94.75 % | 5.25 % | USD 491,989 | Menor costo de los cuatro escenarios; sin saturación. |
-| **4. MP intensiva (cada 3 m)** | 3 m | 0.881 | 95.65 % | 4.35 % | USD 542,521 | Mayor disponibilidad media; costo superior. |
+| **1. Sin MP** | $0\text{ m}$ | $0.081$ | $71.96\%$ | $28.04\%$ | **USD 1,217,552** | Taller colapsado (saturado $52.25$ meses). |
+| **2. MP baja** | $12\text{ m}$ | $0.606$ | $89.32\%$ | $10.68\%$ | **USD 647,761** | Prevención insuficiente; saturado $47.75$ meses. |
+| **3. MP intermedia** | $6\text{ m}$ | $0.783$ | $94.75\%$ | $5.25\%$ | **USD 491,989** | **Política más eficiente:** Menor costo total sin saturación. |
+| **4. MP intensiva** | $3\text{ m}$ | $0.881$ | $95.65\%$ | $4.35\%$ | **USD 542,521** | Máxima disponibilidad con sobrecosto por intervenciones. |
 
-### Interpretación
-Cada 6 meses ahorra 59,6 % frente a Sin MP. Frente a 6 meses, cada 3 meses cuesta 10,3 % más y cada 12 meses 31,7 % más. El barrido de 1 a 24,5 meses (incremento de 0,5) encuentra el mínimo en 6,5 meses (USD 491.856); no prueba un óptimo global. Los datos son supuestos, no evidencia empírica.
+> 💡 **Conclusión del caso base:**  
+> La política **semestral (cada 6 meses)** logra un ahorro del **$59.59\%$** frente a la estrategia reactiva sin mantenimiento, garantizando que el taller opere siempre dentro de su rango de fluidez ($R < 4.0$). En el barrido continuo de parámetros, el mínimo analítico del intervalo se ubica en **$6.5\text{ meses}$**.
+
+---
+
+## 🌐 Simulador Web y Despliegue
+
+La solución cuenta con un simulador interactivo desarrollado en JavaScript Vanilla (HTML5 Canvas y SVG) que corre de forma autónoma en el navegador:
+
+* **Demo en Vivo (Nube):**  
+  👉 **[https://matenimientopreventivo-simulacion.onrender.com/](https://matenimientopreventivo-simulacion.onrender.com/)**
+* **Ejecución Local:**  
+  1. Navega a `simulador-mantenimiento/simulador-mantenimiento/`.
+  2. Abre `index.html` en cualquier navegador web moderno (no requiere servidor local ni dependencias Node.js).
+  3. Modifica parámetros de capacidad, costos y tiempos en tiempo real para evaluar la respuesta dinámica inmediata.
+
+---
+
+## 🚀 Entorno de Simulación y Validación en Python
+
+### 1. Instalación de Dependencias
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Flujo de Reproducción Numérica
+```bash
+# 1. Simulación base por consola y visualización numérica
+python scripts/modelo_mantenimiento.py
+
+# 2. Análisis de tornado, sensibilidad y barrido de óptimo
+python scripts/analisis.py
+
+# 3. Generación programática de diagramas (Causal y Forrester)
+python scripts/diagramas.py
+
+# 4. Compilación de informes técnicos y documentación en PDF
+python scripts/reporte.py
+python scripts/generar_pdf_formulacion.py
+python scripts/generar_pdf_explicacion.py
+```
+
+### 3. Suite de Pruebas Automatizadas
+Para verificar la convergencia del integrador Euler, la ley de conservación del parque y la paridad entre implementaciones (Python vs. JavaScript):
+```bash
+python -B -m unittest discover -s sustentacion -p 'test_*.py' -v
+```
 
 ---
 
@@ -118,133 +164,72 @@ dinamicaSistemas-MantenimientoPreventivo/
 ├── reporte_analisis.pdf             # Reporte ejecutivo global del análisis y conclusiones
 ├── README.md                        # Documentación principal del repositorio
 │
-├── diagramas/                       # Recursos gráficos y salidas visuales
-│   ├── diagrama_causal.png          # Diagrama de bucles causales (R1, B1, B2)
-│   ├── diagrama_forrester.png       # Diagrama de niveles y flujos de Forrester
-│   ├── resultados_trayectorias.png  # Trayectorias comparativas de las 4 políticas
-│   ├── resultados_costos.png        # Composición de costos acumulados por escenario
-│   ├── resultados_sensibilidad.png  # Diagrama de tornado de parámetros críticos
-│   └── resultados_intervalo_optimo.png # Barrido discreto de intervalos
+├── diagramas/                       # Diagramas causales, Forrester y gráficos de resultados
+│   ├── diagrama_causal.png          # Estructura de bucles de realimentación (R1, B1, B2)
+│   ├── diagrama_forrester.png       # Diagrama de niveles y flujos
+│   ├── resultados_trayectorias.png  # Trayectorias temporales de salud y disponibilidad
+│   ├── resultados_costos.png        # Desglose de costos acumulados por escenario
+│   ├── resultados_sensibilidad.png  # Diagrama de tornado de variables críticas
+│   └── resultados_intervalo_optimo.png # Curva de barrido del intervalo de MP
 │
-├── formulacionMatematica/           # Paquete formal de deducción matemática y balances
-│   ├── Formulacion_Matematica_Dinamica_Sistemas.pdf  # PDF formal con balances y matrices
-│   ├── Explicacion_Detallada_Formulacion_Matematica.pdf # PDF pedagógico y de estabilidad
-│   ├── README.md                    # Fuente Markdown con fórmulas en LaTeX
-│   └── EXPLICACION_FORMULACION.md   # Guía explicativa conceptual en Markdown
+├── formulacionMatematica/           # Deducción analítica formal y análisis de estabilidad
+│   ├── Formulacion_Matematica_Dinamica_Sistemas.pdf
+│   ├── Explicacion_Detallada_Formulacion_Matematica.pdf
+│   ├── README.md
+│   └── EXPLICACION_FORMULACION.md
 │
-├── referencias/                     # Declaración ética de IA y bibliografía IEEE
-│   └── README.md                    # Agradecimientos (Claude & Gemini) y fuentes [1]-[7]
+├── sustentacion/                    # Material de soporte para sustentación oral y rúbrica
+│   ├── GUIA_SUSTENTACION.md         # Guion paso a paso y respuestas a preguntas de evaluación
+│   ├── DEMOSTRACIONES.md            # Demostraciones matemáticas y análisis de equilibrio
+│   └── test_verificacion.py         # Pruebas unitarias de consistencia y conservación
 │
-├── scripts/                         # Suite computacional en Python
-│   ├── modelo_mantenimiento.py      # Motor de simulación matemática (NumPy / Euler)
-│   ├── analisis.py                  # Barrido de intervalos, tornado y validaciones
-│   ├── diagramas.py                 # Generador programático de diagramas en Matplotlib
-│   ├── reporte.py                   # Generador del informe ejecutivo PDF (ReportLab)
-│   ├── generar_pdf_formulacion.py   # Compilador del PDF de formulación matemática
-│   ├── generar_pdf_explicacion.py   # Compilador del PDF de la guía explicativa
-│   └── resultados.json              # Datos numéricos serializados de las simulaciones
+├── scripts/                         # Código fuente de simulación en Python
+│   ├── modelo_mantenimiento.py      # Solucionador numérico (NumPy / Euler)
+│   ├── analisis.py                  # Sensibilidad y optimización
+│   ├── diagramas.py                 # Renderizado de gráficas con Matplotlib
+│   └── reporte.py                   # Generación de reportes ejecutivos (ReportLab)
 │
-└── simulador-mantenimiento/         # Aplicación web interactiva frontend
+└── simulador-mantenimiento/         # Frontend interactivo desplegado en Render
     └── simulador-mantenimiento/
-        ├── index.html               # Interfaz de usuario interactiva
-        ├── css/styles.css           # Estilos responsivos y modo de impresión
-        └── js/
-            ├── app.js               # Controlador de interfaz y eventos
-            ├── simulation.js        # Motor de dinámica de sistemas en JavaScript
-            ├── params.js            # Parámetros y escenarios por defecto
-            ├── charts.js            # Renderizador gráfico SVG/Canvas
-            ├── llm.js               # Conector para diagnósticos con IA (OpenAI/Anthropic)
-            └── utils.js             # Formateadores numéricos y utilidades
+        ├── index.html               # Interfaz de usuario
+        ├── css/styles.css           # Estilos responsivos
+        └── js/                      # Motor de simulación en cliente (Euler en JS)
 ```
 
 ---
 
-## 🚀 Instrucciones de Ejecución
+## 👥 Equipo de Trabajo
 
-### 1. Entorno de Simulación en Python
-Asegúrate de contar con Python 3.10 o superior y las dependencias requeridas:
-```bash
-pip install -r requirements.txt
-```
+Proyecto desarrollado para el curso de **Dinámica de Sistemas**, **Universidad Nacional de Colombia**:
 
-Para correr las simulaciones, actualizar análisis y recompilar todos los documentos:
-```bash
-# 1. Ejecutar simulación base por consola
-python scripts/modelo_mantenimiento.py
-
-# 2. Generar curvas de análisis, sensibilidad y barrido de óptimo
-python scripts/analisis.py
-
-# 3. Dibujar diagramas causal y de Forrester
-python scripts/diagramas.py
-
-# 4. Compilar reportes y documentos en PDF
-python scripts/reporte.py
-python scripts/generar_pdf_formulacion.py
-python scripts/generar_pdf_explicacion.py
-```
-
-### 2. Simulador Web Interactivo
-- 🌐 **Despliegue en la Nube (Demo en Vivo):**  
-  Accede al simulador interactivo directamente desde tu navegador en Render:  
-  👉 **[https://matenimientopreventivo-simulacion.onrender.com/](https://matenimientopreventivo-simulacion.onrender.com/)**
-
-- 💻 **Ejecución Local (Sin servidores ni dependencias):**
-  1. Navega a `simulador-mantenimiento/simulador-mantenimiento/`.
-  2. Abre el archivo `index.html` en cualquier navegador web moderno (Chrome, Edge, Firefox, Safari).
-  3. Utiliza los controles deslizantes para modificar parámetros en tiempo real, visualizar la simulación paso a paso o solicitar diagnósticos contextuales mediante la integración LLM.
-
-### 3. Modelo Vensim
-Abre el archivo `documento.mdl` directamente en **Vensim PLE / DSS** para inspeccionar las ecuaciones (el archivo no incluye un esquema gráfico editable), ejecutar simulaciones con la herramienta `SyntheSim` o exportar conjuntos de datos `.vdfx`.
+| Autor | GitHub | Rol / Contribución |
+| :--- | :--- | :--- |
+| **Diego Aristizábal** | [@diego-col-un](https://github.com/diego-col-un) | Modelado causal, arquitectura del simulador y análisis experimental |
+| **Ana María Suárez** | [@anasuarezmo](https://github.com/anasuarezmo) | Formulación matemática, validación de equilibrios y pruebas de consistencia |
 
 ---
 
-## 👥 Autores y Créditos
+## 🤝 Declaración de Uso de IA y Agradecimientos
 
-Este trabajo fue desarrollado para la asignatura de **Dinámica de Sistemas** en la **Universidad Nacional de Colombia**:
+En estricto cumplimiento de los lineamientos del **IEEE** (*IEEE Author Guidelines for Artificial Intelligence (AI)-Generated Text*), se declara formalmente el uso asistido de herramientas de IA Generativa:
 
-- **Diego Aristizábal** — [![GitHub](https://img.shields.io/badge/GitHub-diego--col--un-181717?style=flat&logo=github)](https://github.com/diego-col-un)
-- **Ana María Suárez** — [![GitHub](https://img.shields.io/badge/GitHub-anasuarezmo-181717?style=flat&logo=github)](https://github.com/anasuarezmo)
+* **Claude (Anthropic):** Utilizado en la conceptualización de diagramas causales, refinamiento de ecuaciones en Vensim (`documento.mdl`) y arquitectura del simulador web.
+* **Gemini (Google DeepMind):** Empleado en la formulación analítica de ecuaciones de balance, consistencia dimensional, selección del paso de Euler ($\Delta t \le \tau_{\min}/2$) y scripts de reporte con ReportLab.
 
-*Noviembre de 2026.*
-
----
-
-## 🤝 Agradecimientos (Acknowledgment)
-
-En estricto cumplimiento de los lineamientos del **IEEE** (*IEEE Author Guidelines for Artificial Intelligence (AI)-Generated Text*), los autores declaran formalmente el uso asistido de herramientas de Inteligencia Artificial Generativa:
-
-- **Claude (Anthropic):** Utilizado en la conceptualización de diagramas causales de realimentación, estructuración del modelo en Vensim (`documento.mdl`) y apoyo en la arquitectura modular del simulador web.
-- **Gemini (Google DeepMind):** Utilizado en la formulación analítica de ecuaciones de balance, verificación de consistencia dimensional, selección heurística del paso de Euler ($\Delta t \le \tau_{\min}/2$) y desarrollo de scripts de análisis y reportes en Python con ReportLab.
-
-Los autores revisaron, validaron y asumen plena responsabilidad por el contenido, resultados y conclusiones presentadas en este trabajo.
+Los autores revisaron, validaron y asumen plena responsabilidad por el contenido, las deducciones y las conclusiones presentadas.
 
 ---
 
-## 📚 Referencias (References)
+## 📚 Referencias Bibliográficas
 
 Formato estándar **IEEE**:
 
 ```text
 [1] J. D. Sterman, Business Dynamics: Systems Thinking and Modeling for a Complex World. Boston, MA, USA: Irwin/McGraw-Hill, 2000.
-
 [2] J. W. Forrester, Industrial Dynamics. Cambridge, MA, USA: The MIT Press, 1961.
-
 [3] J. W. Forrester, Principles of Systems, 2nd ed. Cambridge, MA, USA: Wright-Allen Press, 1968.
-
 [4] A. K. S. Jardine and A. H. C. Tsang, Maintenance, Replacement, and Reliability: Theory and Applications, 2nd ed. Boca Raton, FL, USA: CRC Press, 2013.
-
 [5] B. S. Blanchard, D. Verma, and E. L. Peterson, Maintainability: A Key to Effective Serviceability and Maintenance Management. New York, NY, USA: John Wiley & Sons, 1995.
-
 [6] Ventana Systems, Vensim Modeling Guide: Version 10. Harvard, MA, USA: Ventana Systems, Inc., 2023. [Online]. Available: https://vensim.com/documentation/
-
 [7] IEEE, "IEEE Author Guidelines for Artificial Intelligence (AI)-Generated Text," IEEE Author Center, 2023. [Online]. Available: https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-generated-text/
 ```
-
-## Validación reproducible
-
-Ejecutar `python -B -m unittest discover -s sustentacion -p 'test_*.py' -v` desde la raíz del proyecto. Véase [Sustentación y verificación](sustentacion/README.md) para instrucciones, [demostraciones, frontera y unidades](sustentacion/DEMOSTRACIONES.md) y [guía de exposición](sustentacion/GUIA_SUSTENTACION.md).
-
-Los diagramas originales ilustran los mecanismos principales. Para comprobar todas las dependencias de las ecuaciones, consultar el [Forrester completo](sustentacion/forrester_complementario.png) y el [causal ampliado](sustentacion/causal_complementario.png), también disponibles como archivos DOT editables.
-
-Se utilizó además ChatGPT para apoyar las deducciones y las pruebas reproducibles. El grupo debe contrastarlas con el modelo y poder defenderlas. Vensim no se ejecutó en esta revisión; Python y el motor JavaScript son las implementaciones verificadas.

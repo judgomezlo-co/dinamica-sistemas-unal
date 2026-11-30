@@ -5,8 +5,10 @@
 % ------------------------------------------------------------------
 \usepackage{babel}
 \babelprovide[import,main]{spanish}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage{iftex}
+% con XeTeX (Tectonic) o LuaTeX, T1 daña signos como la interrogación de apertura
+\ifPDFTeX\usepackage[T1]{fontenc}\else\usepackage{fontspec}\fi
+\ifPDFTeX\usepackage{lmodern}\fi
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -20,6 +22,7 @@
 \usepackage{caption}
 \usepackage{graphicx}
 \usepackage{float}
+\usepackage{needspace}
 
 \definecolor{enlace}{RGB}{31,78,140}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=enlace,citecolor=black}
@@ -777,7 +780,7 @@ Esta sección relaciona el proyecto con los temas del curso de Dinámica de Sist
 Además de los módulos, varios de los treinta problemas del cuaderno tratan mecanismos que el modelo usa directamente.
 
 {\small
-\begin{xltabular}{\textwidth}{L{1.2cm}L{4.4cm}Y}
+\begin{xltabular}{\textwidth}{L{1.7cm}L{4.1cm}Y}
 \caption{Problemas del cuaderno aplicados en el proyecto.}\label{tab:problemas}\\
 \toprule
 \textbf{Problema} & \textbf{Tema} & \textbf{Aplicación en el proyecto}\\
@@ -841,6 +844,7 @@ Como la forma de $E_D$ decide H1 (sección~\ref{sec:comprobacion}), todo se repo
 \figura{03_escenarios}{Comparación de los escenarios E0 a E6 (tabla $E_D$ base).}{fig:escenarios}
 
 {\small
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{L{3.7cm}YL{1.5cm}L{1.6cm}L{1.3cm}L{1.3cm}L{1.3cm}}
 \caption{Resultados por escenario con la tabla $E_D$ base. Todos entregan las 864 tareas y ninguno cae por debajo de E0.}\label{tab:restabla}\\
 \toprule
@@ -856,6 +860,7 @@ E6 Política combinada & 17,75; 13,25; 12,5; 12 & 55,5 & 22,0 & 0,0 & 0,77 & 0,7
 \bottomrule
 \end{xltabular}
 
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{L{3.7cm}YL{1.5cm}L{1.6cm}L{1.3cm}L{2.2cm}}
 \caption{Resultados por escenario con la elasticidad de He et al. ``nc'': no cierra antes de la semana 104.}\label{tab:reselast}\\
 \toprule
@@ -911,6 +916,7 @@ Hay una diferencia entre ellas: E3 controla la deuda pero no la revisión, y dej
 \textbf{Barrido de $f$.} La sección~5.2 propone buscar el $f$ que maximiza la entrega acumulada. Con la tabla base ese indicador se satura: todos los valores entregan 864 tareas, porque el trabajo disponible está limitado a cuatro proyectos. Se usó además la duración total (tabla~\ref{tab:barrido}, figura~\ref{fig:barrido}). El mínimo está en $f = 20\,\%$ con la tabla y en 20--25\,\% con la elasticidad; por encima, apartar más capacidad ya no compensa. Con la elasticidad, $f < 15\,\%$ no alcanza a cerrar los cuatro proyectos.
 
 {\small
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{YL{1.7cm}L{1.7cm}L{2.0cm}L{2.0cm}L{1.9cm}L{1.9cm}}
 \caption{Barrido de $f$ en E1. ``nc'': no cierran los cuatro proyectos.}\label{tab:barrido}\\
 \toprule
@@ -934,6 +940,7 @@ Hay una diferencia entre ellas: E3 controla la deuda pero no la revisión, y dej
 Se hicieron 200 corridas de E0 y E1 con los mismos sorteos uniformes en los rangos de la tabla~\ref{tab:rangos}. Esa tabla no da una probabilidad a cada forma de $E_D$: se supuso 50\,\% para cada una y, para ver cuánto pesa ese supuesto, se repitió con cada forma por separado (tabla~\ref{tab:mc}). Cada variante se repitió con otras cuatro semillas.
 
 {\small
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{YL{2.9cm}L{2.9cm}L{2.9cm}}
 \caption{Monte Carlo, 200 corridas (semilla 104; entre paréntesis, rango de las cinco semillas).}\label{tab:mc}\\
 \toprule
@@ -949,6 +956,7 @@ Entrega E1 $-$ E0 en la semana 104: p5, mediana, p95 & $-136$; 0; 126 & $-122$; 
 \bottomrule
 \end{xltabular}
 
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{YL{3.1cm}L{3.1cm}L{3.1cm}L{3.1cm}}
 \caption{Duración por proyecto en semanas: p5, mediana y p95 (mezcla 50/50, semilla 104). ``nc'': no cierra antes de la semana 104.}\label{tab:mcdur}\\
 \toprule
@@ -971,6 +979,7 @@ E1 & 16; 24; 41,75 & 13,5; 24; 63,75 & 11,5; 23,75; nc & 10,75; 23,25; nc\\
 Se varió cada parámetro de la sección~5.2 en $\pm 50\,\%$ con las dos formas de $E_D$. Los valores propios de un escenario ($f$ en E3 y E6, $\kappa$ en E5) se dejaron fijos. Los parámetros que más mueven E1 son $\dIA$ y $f$; $\tau_K$ casi no influye (figura~\ref{fig:sens}). La tabla~\ref{tab:sens} cuenta en cuántas de las 10 variaciones se mantiene cada conclusión.
 
 {\small
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{YL{2.4cm}L{2.4cm}L{5.0cm}}
 \caption{Variaciones de $\pm 50\,\%$ (de 10) en las que se cumple cada conclusión.}\label{tab:sens}\\
 \toprule
@@ -988,6 +997,7 @@ H4: E2, E3 y E6 mejoran duración o entrega, y deuda, frente a E1 & 10 & 10 & en
 \subsection{Pruebas de validación}
 
 {\small
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{L{3.7cm}L{2.2cm}Y}
 \caption{Resultado de las pruebas de la sección~\ref{sec:validacion}.}\label{tab:resval}\\
 \toprule
@@ -1029,6 +1039,7 @@ La mejora de los modelos actúa por dos vías. Reduce la deuda por tarea y compe
 \subsection{Veredicto de las hipótesis}
 
 {\small
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{L{1.2cm}L{3.2cm}Y}
 \caption{Estado de las hipótesis con los valores actuales.}\label{tab:veredicto}\\
 \toprule
@@ -1047,6 +1058,7 @@ Que H1 y H2 no se acepten no demuestra que sean falsas: indica que, con los rang
 \subsection{Cumplimiento de los objetivos}
 
 {\small
+\needspace{16\baselineskip}
 \begin{xltabular}{\textwidth}{L{1.2cm}L{2.4cm}Y}
 \caption{Estado de los objetivos.}\label{tab:objetivos}\\
 \toprule

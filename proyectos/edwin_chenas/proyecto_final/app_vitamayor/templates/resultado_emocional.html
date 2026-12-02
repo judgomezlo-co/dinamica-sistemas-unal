@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado emocional | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="menu-page">
+
+    <header class="topbar">
+        <div>
+            <h1>Resultado de evaluación emocional</h1>
+            <p>Resumen del resultado más reciente registrado.</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="{{ url_for('menu') }}" class="btn btn-secondary">Volver al menú</a>
+            <a href="{{ url_for('emocional') }}" class="btn btn-primary">Nueva evaluación</a>
+        </div>
+    </header>
+
+    <main class="list-wrapper">
+        <section class="result-card">
+            <h2 class="result-title">{{ persona.nombre }}</h2>
+            <p><strong>Puntaje total:</strong> {{ resultado.puntaje_total }} / 10</p>
+            <p><strong>Interpretación:</strong> {{ resultado.interpretacion }}</p>
+            <p><strong>Fecha:</strong> {{ resultado.fecha }}</p>
+
+            <hr class="divider">
+
+            <div class="result-grid">
+                <article class="result-item">
+                    <strong>Ánimo general</strong>
+                    <span>{{ resultado.animo_general }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Interés en actividades</strong>
+                    <span>{{ resultado.interes_actividades }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Energía diaria</strong>
+                    <span>{{ resultado.energia_diaria }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Nerviosismo o preocupación</strong>
+                    <span>{{ resultado.nerviosismo_preocupacion }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Sensación de soledad</strong>
+                    <span>{{ resultado.sensacion_soledad }}</span>
+                </article>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html> 

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('history_title') }} | {{ t('app_name') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="menu-page">
+
+    <div class="language-switch">
+        <span>{{ t('language') }}:</span>
+        <a href="{{ url_for('set_language', lang='es') }}" class="lang-btn {% if current_lang == 'es' %}active-lang{% endif %}">{{ t('spanish') }}</a>
+        <a href="{{ url_for('set_language', lang='en') }}" class="lang-btn {% if current_lang == 'en' %}active-lang{% endif %}">{{ t('english') }}</a>
+    </div>
+
+    <header class="topbar">
+        <div>
+            <h1>{{ t('history_title') }}</h1>
+            <p>{{ t('history_subtitle') }}</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-secondary">{{ t('back_menu') }}</a>
+    </header>
+
+    <main class="list-wrapper">
+        {% if personas %}
+            <div class="person-grid">
+                {% for persona in personas %}
+                    <article class="person-card">
+                        <h3>{{ persona.nombre }}</h3>
+                        <p><strong>{{ t('id_label') }}:</strong> {{ persona.id }}</p>
+                        <div class="topbar-actions">
+                            <a href="{{ url_for('historial_persona', persona_id=persona.id) }}" class="btn btn-primary">{{ t('view_history') }}</a>
+                            <a href="{{ url_for('graficas_persona', persona_id=persona.id) }}" class="btn btn-secondary">{{ t('view_graphs') }}</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <section class="empty-state">
+                <h2>{{ t('no_people_registered') }}</h2>
+                <p>{{ t('create_first_profile') }}</p>
+                <a href="{{ url_for('nueva_persona') }}" class="btn btn-primary">{{ t('register_now') }}</a>
+            </section>
+        {% endif %}
+    </main>
+
+</body>
+</html> 

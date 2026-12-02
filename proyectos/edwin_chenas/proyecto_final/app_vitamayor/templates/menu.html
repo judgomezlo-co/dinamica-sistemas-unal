@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('app_name') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="menu-page">
+
+    <div class="language-switch">
+        <span>{{ t('language') }}:</span>
+        <a href="{{ url_for('set_language', lang='es') }}" class="lang-btn {% if current_lang == 'es' %}active-lang{% endif %}">{{ t('spanish') }}</a>
+        <a href="{{ url_for('set_language', lang='en') }}" class="lang-btn {% if current_lang == 'en' %}active-lang{% endif %}">{{ t('english') }}</a>
+    </div>
+
+    <header class="topbar">
+        <div>
+            <h1>{{ t('app_name') }}</h1>
+            <p>{{ t('main_panel') }}</p>
+        </div>
+        <a href="{{ url_for('inicio') }}" class="btn btn-secondary">{{ t('back_home') }}</a>
+    </header>
+
+    <main class="menu-container">
+        <section class="menu-intro">
+            <h2>{{ t('what_do_you_want') }}</h2>
+            <p>{{ t('menu_subtitle') }}</p>
+        </section>
+
+        <section class="menu-grid">
+            <article class="menu-card">
+                <h3>{{ t('register_person') }}</h3>
+                <p>{{ t('register_person_desc') }}</p>
+                <a href="{{ url_for('personas') }}" class="btn btn-primary">{{ t('open') }}</a>
+            </article>
+
+            <article class="menu-card">
+                <h3>{{ t('functional_eval') }}</h3>
+                <p>{{ t('functional_desc') }}</p>
+                <a href="{{ url_for('funcional') }}" class="btn btn-primary">{{ t('open') }}</a>
+            </article>
+
+            <article class="menu-card">
+                <h3>{{ t('cognitive_eval') }}</h3>
+                <p>{{ t('cognitive_desc') }}</p>
+                <a href="{{ url_for('cognitivo') }}" class="btn btn-primary">{{ t('open') }}</a>
+            </article>
+
+            <article class="menu-card">
+                <h3>{{ t('emotional_eval') }}</h3>
+                <p>{{ t('emotional_desc') }}</p>
+                <a href="{{ url_for('emocional') }}" class="btn btn-primary">{{ t('open') }}</a>
+            </article>
+
+            <article class="menu-card">
+                <h3>{{ t('mobility_eval') }}</h3>
+                <p>{{ t('mobility_desc') }}</p>
+                <a href="{{ url_for('movilidad') }}" class="btn btn-primary">{{ t('open') }}</a>
+            </article>
+
+            <article class="menu-card">
+                <h3>{{ t('history_graphs') }}</h3>
+                <p>{{ t('history_graphs_desc') }}</p>
+                <a href="{{ url_for('historial') }}" class="btn btn-primary">{{ t('open') }}</a>
+            </article>
+
+            <article class="menu-card">
+                <h3>{{ t('ai_analysis') }}</h3>
+                <p>{{ t('ai_analysis_desc') }}</p>
+                <a href="{{ url_for('analisis_ia') }}" class="btn btn-primary">{{ t('open') }}</a>
+            </article>
+        </section>
+    </main>
+
+</body>
+</html> 

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('app_name') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="landing-page">
+
+    <div class="language-switch">
+        <span>{{ t('language') }}:</span>
+        <a href="{{ url_for('set_language', lang='es') }}" class="lang-btn {% if current_lang == 'es' %}active-lang{% endif %}">{{ t('spanish') }}</a>
+        <a href="{{ url_for('set_language', lang='en') }}" class="lang-btn {% if current_lang == 'en' %}active-lang{% endif %}">{{ t('english') }}</a>
+    </div>
+
+    <main class="hero">
+        <section class="hero-card">
+            <p class="brand">{{ t('app_name') }}</p>
+            <h1>{{ t('hero_title') }}</h1>
+            <p class="subtitle">{{ t('hero_subtitle') }}</p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('menu') }}" class="btn btn-primary">{{ t('enter') }}</a>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

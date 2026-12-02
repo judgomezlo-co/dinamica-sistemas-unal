@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('registered_people') }} | {{ t('app_name') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="menu-page">
+
+    <div class="language-switch">
+        <span>{{ t('language') }}:</span>
+        <a href="{{ url_for('set_language', lang='es') }}" class="lang-btn {% if current_lang == 'es' %}active-lang{% endif %}">{{ t('spanish') }}</a>
+        <a href="{{ url_for('set_language', lang='en') }}" class="lang-btn {% if current_lang == 'en' %}active-lang{% endif %}">{{ t('english') }}</a>
+    </div>
+
+    <header class="topbar">
+        <div>
+            <h1>{{ t('registered_people') }}</h1>
+            <p>{{ t('registered_people_desc') }}</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="{{ url_for('menu') }}" class="btn btn-secondary">{{ t('back_menu') }}</a>
+            <a href="{{ url_for('nueva_persona') }}" class="btn btn-primary">{{ t('new_person') }}</a>
+        </div>
+    </header>
+
+    <main class="list-wrapper">
+        {% if personas %}
+            <div class="person-grid">
+                {% for persona in personas %}
+                    <article class="person-card">
+                        <h3>{{ persona.nombre }}</h3>
+                        <p><strong>{{ t('age') }}:</strong> {{ persona.edad }}</p>
+                        <p><strong>{{ t('gender') }}:</strong> {{ persona.genero }}</p>
+                        <p><strong>{{ t('caregiver_name') }}:</strong> {{ persona.cuidador or '—' }}</p>
+                        <p><strong>{{ t('caregiver_contact') }}:</strong> {{ persona.contacto or '—' }}</p>
+                        <p><strong>{{ t('initial_notes') }}:</strong> {{ persona.observaciones or '—' }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <section class="empty-state">
+                <h2>{{ t('no_people_registered') }}</h2>
+                <p>{{ t('create_first_profile') }}</p>
+                <a href="{{ url_for('nueva_persona') }}" class="btn btn-primary">{{ t('register_now') }}</a>
+            </section>
+        {% endif %}
+    </main>
+
+</body>
+</html> 

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('ai_analysis') }} | {{ persona.nombre }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</head>
+<body class="menu-page">
+
+    <header class="topbar">
+        <div>
+            <h1>{{ t('ai_analysis') }} - {{ persona.nombre }}</h1>
+            <p>{{ t('ai_analysis_desc') }}</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="{{ url_for('analisis_ia') }}" class="btn btn-secondary">{{ t('back_menu') }}</a>
+            <a href="{{ url_for('inicio') }}" class="btn btn-primary">{{ t('back_home') }}</a>
+        </div>
+    </header>
+
+    <main class="list-wrapper">
+        <article class="person-card">
+            <h2>{{ persona.nombre }}</h2>
+            <p><strong>{{ t('age') }}:</strong> {{ persona.edad }}</p>
+            <p><strong>{{ t('gender') }}:</strong> {{ persona.genero }}</p>
+
+            <hr class="divider">
+
+            <p><strong>Funcional:</strong> {{ funcional.puntaje_total if funcional else 'Sin dato' }}/10</p>
+            <p><strong>Cognitivo:</strong> {{ cognitivo.puntaje_total if cognitivo else 'Sin dato' }}/10</p>
+            <p><strong>Emocional:</strong> {{ emocional.puntaje_total if emocional else 'Sin dato' }}/10</p>
+            <p><strong>Movilidad:</strong> {{ movilidad.puntaje_total if movilidad else 'Sin dato' }}/10</p>
+        </article>
+
+        <section class="history-section">
+            <h2>{{ t('ai_analysis') }}</h2>
+
+            <div class="topbar-actions" style="margin-bottom: 16px;">
+                <button class="btn btn-primary" onclick="leerTextoPorId('texto-analisis')">Leer resultado</button>
+                <button class="btn btn-secondary" onclick="detenerLectura()">Detener lectura</button>
+            </div>
+
+            <article class="history-card">
+                <p id="texto-analisis" style="white-space: pre-line;">{{ analisis }}</p>
+            </article>
+        </section>
+    </main>
+
+</body>
+</html>  

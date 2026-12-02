@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación emocional | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="page-form">
+
+    <header class="topbar">
+        <div>
+            <h1>Estado emocional</h1>
+            <p>Cuestionario breve para identificar señales emocionales de seguimiento.</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-secondary">Volver al menú</a>
+    </header>
+
+    <main class="form-wrapper">
+        <form method="POST" action="{{ url_for('guardar_emocional') }}" class="form-card">
+
+            <div class="form-group">
+                <label for="persona_id">Persona evaluada</label>
+                <select id="persona_id" name="persona_id" required>
+                    <option value="">Selecciona una persona</option>
+                    {% for persona in personas %}
+                        <option value="{{ persona.id }}">{{ persona.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="animo_general">¿Cómo ha sido su ánimo en los últimos días?</label>
+                <select id="animo_general" name="animo_general" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Bueno o estable</option>
+                    <option value="1">Variable o decaído por momentos</option>
+                    <option value="0">Frecuentemente triste o muy decaído</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="interes_actividades">¿Mantiene interés por actividades cotidianas o recreativas?</label>
+                <select id="interes_actividades" name="interes_actividades" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, mantiene interés</option>
+                    <option value="1">Menor interés que antes</option>
+                    <option value="0">Ha perdido mucho interés</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="energia_diaria">¿Cómo ha sido su nivel de energía durante el día?</label>
+                <select id="energia_diaria" name="energia_diaria" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Adecuado</option>
+                    <option value="1">Algo bajo</option>
+                    <option value="0">Muy bajo o con agotamiento frecuente</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="nerviosismo_preocupacion">¿Se ha sentido nervioso o preocupado con frecuencia?</label>
+                <select id="nerviosismo_preocupacion" name="nerviosismo_preocupacion" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">No o rara vez</option>
+                    <option value="1">A veces</option>
+                    <option value="0">Sí, con frecuencia</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="sensacion_soledad">¿Ha expresado sensación de soledad o aislamiento?</label>
+                <select id="sensacion_soledad" name="sensacion_soledad" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">No</option>
+                    <option value="1">En algunas ocasiones</option>
+                    <option value="0">Sí, frecuentemente</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar evaluación</button>
+        </form>
+    </main>
+
+</body>
+</html>

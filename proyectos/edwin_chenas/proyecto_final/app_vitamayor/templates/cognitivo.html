@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación cognitiva | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="page-form">
+
+    <header class="topbar">
+        <div>
+            <h1>Evaluación cognitiva</h1>
+            <p>Cuestionario breve para explorar orientación, memoria y atención.</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-secondary">Volver al menú</a>
+    </header>
+
+    <main class="form-wrapper">
+        <form method="POST" action="{{ url_for('guardar_cognitivo') }}" class="form-card">
+
+            <div class="form-group">
+                <label for="persona_id">Persona evaluada</label>
+                <select id="persona_id" name="persona_id" required>
+                    <option value="">Selecciona una persona</option>
+                    {% for persona in personas %}
+                        <option value="{{ persona.id }}">{{ persona.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="orientacion_dia">¿Reconoce correctamente el día o momento actual?</label>
+                <select id="orientacion_dia" name="orientacion_dia" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, correctamente</option>
+                    <option value="1">Con duda o parcialmente</option>
+                    <option value="0">No lo reconoce</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="orientacion_lugar">¿Reconoce correctamente el lugar donde se encuentra?</label>
+                <select id="orientacion_lugar" name="orientacion_lugar" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, correctamente</option>
+                    <option value="1">Con duda o parcialmente</option>
+                    <option value="0">No lo reconoce</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="memoria_palabras">¿Recuerda tres palabras sencillas después de unos minutos?</label>
+                <select id="memoria_palabras" name="memoria_palabras" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Recuerda las tres</option>
+                    <option value="1">Recuerda una o dos</option>
+                    <option value="0">No recuerda ninguna</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="atencion_simple">¿Puede mantener la atención en una instrucción breve?</label>
+                <select id="atencion_simple" name="atencion_simple" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, sin dificultad</option>
+                    <option value="1">Con dificultad leve</option>
+                    <option value="0">No logra mantenerla</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="comprension_indicacion">¿Comprende y sigue una indicación simple?</label>
+                <select id="comprension_indicacion" name="comprension_indicacion" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, correctamente</option>
+                    <option value="1">Parcialmente</option>
+                    <option value="0">No la sigue</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar evaluación</button>
+        </form>
+    </main>
+
+</body>
+</html>

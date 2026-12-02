@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado cognitivo | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="menu-page">
+
+    <header class="topbar">
+        <div>
+            <h1>Resultado de evaluación cognitiva</h1>
+            <p>Resumen del resultado más reciente registrado.</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="{{ url_for('menu') }}" class="btn btn-secondary">Volver al menú</a>
+            <a href="{{ url_for('cognitivo') }}" class="btn btn-primary">Nueva evaluación</a>
+        </div>
+    </header>
+
+    <main class="list-wrapper">
+        <section class="result-card">
+            <h2 class="result-title">{{ persona.nombre }}</h2>
+            <p><strong>Puntaje total:</strong> {{ resultado.puntaje_total }} / 10</p>
+            <p><strong>Interpretación:</strong> {{ resultado.interpretacion }}</p>
+            <p><strong>Fecha:</strong> {{ resultado.fecha }}</p>
+
+            <hr class="divider">
+
+            <div class="result-grid">
+                <article class="result-item">
+                    <strong>Orientación en el día</strong>
+                    <span>{{ resultado.orientacion_dia }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Orientación en el lugar</strong>
+                    <span>{{ resultado.orientacion_lugar }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Memoria de palabras</strong>
+                    <span>{{ resultado.memoria_palabras }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Atención simple</strong>
+                    <span>{{ resultado.atencion_simple }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Comprensión de indicación</strong>
+                    <span>{{ resultado.comprension_indicacion }}</span>
+                </article>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html> 

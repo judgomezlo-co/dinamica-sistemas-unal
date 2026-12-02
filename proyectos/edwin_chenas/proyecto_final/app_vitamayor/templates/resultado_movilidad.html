@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultado movilidad | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="menu-page">
+
+    <header class="topbar">
+        <div>
+            <h1>Resultado de movilidad cotidiana</h1>
+            <p>Resumen del resultado más reciente registrado.</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="{{ url_for('menu') }}" class="btn btn-secondary">Volver al menú</a>
+            <a href="{{ url_for('movilidad') }}" class="btn btn-primary">Nueva evaluación</a>
+        </div>
+    </header>
+
+    <main class="list-wrapper">
+        <section class="result-card">
+            <h2 class="result-title">{{ persona.nombre }}</h2>
+            <p><strong>Puntaje total:</strong> {{ resultado.puntaje_total }} / 10</p>
+            <p><strong>Interpretación:</strong> {{ resultado.interpretacion }}</p>
+            <p><strong>Fecha:</strong> {{ resultado.fecha }}</p>
+
+            <hr class="divider">
+
+            <div class="result-grid">
+                <article class="result-item">
+                    <strong>Movilidad en habitación</strong>
+                    <span>{{ resultado.movilidad_habitacion }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Movilidad en casa</strong>
+                    <span>{{ resultado.movilidad_casa }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Salida de casa</strong>
+                    <span>{{ resultado.salida_casa }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Movilidad en barrio</strong>
+                    <span>{{ resultado.movilidad_barrio }}</span>
+                </article>
+
+                <article class="result-item">
+                    <strong>Movilidad fuera del barrio</strong>
+                    <span>{{ resultado.movilidad_fuera_barrio }}</span>
+                </article>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>  

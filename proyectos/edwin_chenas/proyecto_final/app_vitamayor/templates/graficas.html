@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gráficas de {{ persona.nombre }} | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="menu-page">
+
+    <header class="topbar">
+        <div>
+            <h1>Gráficas de {{ persona.nombre }}</h1>
+            <p>Seguimiento longitudinal de puntajes por dimensión.</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="{{ url_for('historial_persona', persona_id=persona.id) }}" class="btn btn-secondary">Ver historial</a>
+            <a href="{{ url_for('menu') }}" class="btn btn-primary">Volver al menú</a>
+        </div>
+    </header>
+
+    <main class="chart-wrapper">
+        <div class="chart-card">
+            <canvas id="chartSeguimiento"></canvas>
+        </div>
+    </main>
+
+    <script>
+        const funcionales = JSON.parse('{{ funcionales | tojson | safe }}');
+        const cognitivas = JSON.parse('{{ cognitivas | tojson | safe }}');
+        const emocionales = JSON.parse('{{ emocionales | tojson | safe }}');
+        const movilidades = JSON.parse('{{ movilidades | tojson | safe }}');
+
+        const labelsFuncional = funcionales.map(item => item.fecha);
+        const dataFuncional = funcionales.map(item => item.puntaje_total);
+
+        const labelsCognitivo = cognitivas.map(item => item.fecha);
+        const dataCognitivo = cognitivas.map(item => item.puntaje_total);
+
+        const labelsEmocional = emocionales.map(item => item.fecha);
+        const dataEmocional = emocionales.map(item => item.puntaje_total);
+
+        const labelsMovilidad = movilidades.map(item => item.fecha);
+        const dataMovilidad = movilidades.map(item => item.puntaje_total);
+
+        const labels = [...new Set([
+            ...labelsFuncional,
+            ...labelsCognitivo,
+            ...labelsEmocional,
+            ...labelsMovilidad
+        ])];
+
+        function mapSeries(sourceLabels, sourceData, allLabels) {
+            return allLabels.map(label => {
+                const idx = sourceLabels.indexOf(label);
+                return idx !== -1 ? sourceData[idx] : null;
+            });
+        }
+
+        new Chart(document.getElementById('chartSeguimiento'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Funcional',
+                        data: mapSeries(labelsFuncional, dataFuncional, labels),
+                        borderWidth: 2,
+                        spanGaps: true
+                    },
+                    {
+                        label: 'Cognitivo',
+                        data: mapSeries(labelsCognitivo, dataCognitivo, labels),
+                        borderWidth: 2,
+                        spanGaps: true
+                    },
+                    {
+                        label: 'Emocional',
+                        data: mapSeries(labelsEmocional, dataEmocional, labels),
+                        borderWidth: 2,
+                        spanGaps: true
+                    },
+                    {
+                        label: 'Movilidad',
+                        data: mapSeries(labelsMovilidad, dataMovilidad, labels),
+                        borderWidth: 2,
+                        spanGaps: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#ffffff"
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#ffffff"
+                        },
+                        grid: {
+                            color: "rgba(255,255,255,0.08)"
+                        }
+                    },
+                    y: {
+                        min: 0,
+                        max: 10,
+                        ticks: {
+                            stepSize: 1,
+                            color: "#ffffff"
+                        },
+                        grid: {
+                            color: "rgba(255,255,255,0.08)"
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

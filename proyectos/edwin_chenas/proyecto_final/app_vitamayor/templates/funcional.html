@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación funcional | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="page-form">
+
+    <header class="topbar">
+        <div>
+            <h1>Evaluación funcional</h1>
+            <p>Cuestionario breve para estimar el nivel de funcionalidad cotidiana.</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-secondary">Volver al menú</a>
+    </header>
+
+    <main class="form-wrapper">
+        <form method="POST" action="{{ url_for('guardar_funcional') }}" class="form-card">
+
+            <div class="form-group">
+                <label for="persona_id">Persona evaluada</label>
+                <select id="persona_id" name="persona_id" required>
+                    <option value="">Selecciona una persona</option>
+                    {% for persona in personas %}
+                        <option value="{{ persona.id }}">{{ persona.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="levantarse_silla">¿Puede levantarse de una silla sin ayuda?</label>
+                <select id="levantarse_silla" name="levantarse_silla" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, sin dificultad</option>
+                    <option value="1">Sí, con dificultad</option>
+                    <option value="0">No puede hacerlo sin ayuda</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="caminar_casa">¿Puede caminar dentro de casa sin apoyo?</label>
+                <select id="caminar_casa" name="caminar_casa" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, sin dificultad</option>
+                    <option value="1">Sí, con dificultad</option>
+                    <option value="0">No puede hacerlo sin ayuda</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bano_vestido">¿Puede bañarse o vestirse sin ayuda?</label>
+                <select id="bano_vestido" name="bano_vestido" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, sin dificultad</option>
+                    <option value="1">Sí, con dificultad</option>
+                    <option value="0">No puede hacerlo sin ayuda</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="subir_escalones">¿Puede subir algunos escalones?</label>
+                <select id="subir_escalones" name="subir_escalones" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, sin dificultad</option>
+                    <option value="1">Sí, con dificultad</option>
+                    <option value="0">No puede hacerlo</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="caidas_recientes">¿Ha tenido caídas recientes?</label>
+                <select id="caidas_recientes" name="caidas_recientes" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">No ha tenido caídas</option>
+                    <option value="1">Sí, una caída leve</option>
+                    <option value="0">Sí, varias o de mayor impacto</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar evaluación</button>
+        </form>
+    </main>
+
+</body>
+</html>
+
+

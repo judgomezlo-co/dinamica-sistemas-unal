@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movilidad cotidiana | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="page-form">
+
+    <header class="topbar">
+        <div>
+            <h1>Movilidad cotidiana y espacio vital</h1>
+            <p>Cuestionario breve para estimar el nivel de desplazamiento y participación en el entorno.</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-secondary">Volver al menú</a>
+    </header>
+
+    <main class="form-wrapper">
+        <form method="POST" action="{{ url_for('guardar_movilidad') }}" class="form-card">
+
+            <div class="form-group">
+                <label for="persona_id">Persona evaluada</label>
+                <select id="persona_id" name="persona_id" required>
+                    <option value="">Selecciona una persona</option>
+                    {% for persona in personas %}
+                        <option value="{{ persona.id }}">{{ persona.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="movilidad_habitacion">En la última semana, ¿se movilizó dentro de su habitación?</label>
+                <select id="movilidad_habitacion" name="movilidad_habitacion" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, de forma habitual</option>
+                    <option value="1">Sí, con dificultad o pocas veces</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="movilidad_casa">¿Se desplazó por distintos espacios de la casa?</label>
+                <select id="movilidad_casa" name="movilidad_casa" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, con normalidad</option>
+                    <option value="1">Sí, pero con limitaciones</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="salida_casa">¿Salió fuera de casa durante la última semana?</label>
+                <select id="salida_casa" name="salida_casa" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, varias veces</option>
+                    <option value="1">Sí, una vez o de manera muy limitada</option>
+                    <option value="0">No salió</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="movilidad_barrio">¿Fue al barrio, tienda o entorno cercano?</label>
+                <select id="movilidad_barrio" name="movilidad_barrio" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí, con normalidad</option>
+                    <option value="1">Sí, de forma limitada</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="movilidad_fuera_barrio">¿Visitó lugares fuera del barrio o de su zona habitual?</label>
+                <select id="movilidad_fuera_barrio" name="movilidad_fuera_barrio" required>
+                    <option value="">Selecciona una respuesta</option>
+                    <option value="2">Sí</option>
+                    <option value="1">Solo de forma excepcional</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Guardar evaluación</button>
+        </form>
+    </main>
+
+</body>
+</html>

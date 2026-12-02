@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de {{ persona.nombre }} | VitaMayor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="menu-page">
+
+    <header class="topbar">
+        <div>
+            <h1>Historial de {{ persona.nombre }}</h1>
+            <p>Consulta los registros realizados en cada dimensión.</p>
+        </div>
+        <div class="topbar-actions">
+            <a href="{{ url_for('historial') }}" class="btn btn-secondary">Volver</a>
+            <a href="{{ url_for('graficas_persona', persona_id=persona.id) }}" class="btn btn-primary">Ver gráficas</a>
+        </div>
+    </header>
+
+    <main class="list-wrapper">
+        <section class="history-section">
+            <h2>Evaluaciones funcionales</h2>
+            {% if funcionales %}
+                {% for item in funcionales %}
+                    <article class="history-card">
+                        <p><strong>Fecha:</strong> {{ item.fecha }}</p>
+                        <p><strong>Puntaje:</strong> {{ item.puntaje_total }}/10</p>
+                        <p><strong>Interpretación:</strong> {{ item.interpretacion }}</p>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="history-empty">No hay registros funcionales.</p>
+            {% endif %}
+        </section>
+
+        <section class="history-section">
+            <h2>Evaluaciones cognitivas</h2>
+            {% if cognitivas %}
+                {% for item in cognitivas %}
+                    <article class="history-card">
+                        <p><strong>Fecha:</strong> {{ item.fecha }}</p>
+                        <p><strong>Puntaje:</strong> {{ item.puntaje_total }}/10</p>
+                        <p><strong>Interpretación:</strong> {{ item.interpretacion }}</p>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="history-empty">No hay registros cognitivos.</p>
+            {% endif %}
+        </section>
+
+        <section class="history-section">
+            <h2>Evaluaciones emocionales</h2>
+            {% if emocionales %}
+                {% for item in emocionales %}
+                    <article class="history-card">
+                        <p><strong>Fecha:</strong> {{ item.fecha }}</p>
+                        <p><strong>Puntaje:</strong> {{ item.puntaje_total }}/10</p>
+                        <p><strong>Interpretación:</strong> {{ item.interpretacion }}</p>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="history-empty">No hay registros emocionales.</p>
+            {% endif %}
+        </section>
+
+        <section class="history-section">
+            <h2>Evaluaciones de movilidad</h2>
+            {% if movilidades %}
+                {% for item in movilidades %}
+                    <article class="history-card">
+                        <p><strong>Fecha:</strong> {{ item.fecha }}</p>
+                        <p><strong>Puntaje:</strong> {{ item.puntaje_total }}/10</p>
+                        <p><strong>Interpretación:</strong> {{ item.interpretacion }}</p>
+                    </article>
+                {% endfor %}
+            {% else %}
+                <p class="history-empty">No hay registros de movilidad.</p>
+            {% endif %}
+        </section>
+    </main>
+
+</body>
+</html>

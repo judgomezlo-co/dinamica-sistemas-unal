@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="{{ current_lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ t('register_older_person') }} | {{ t('app_name') }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="page-form">
+
+    <div class="language-switch">
+        <span>{{ t('language') }}:</span>
+        <a href="{{ url_for('set_language', lang='es') }}" class="lang-btn {% if current_lang == 'es' %}active-lang{% endif %}">{{ t('spanish') }}</a>
+        <a href="{{ url_for('set_language', lang='en') }}" class="lang-btn {% if current_lang == 'en' %}active-lang{% endif %}">{{ t('english') }}</a>
+    </div>
+
+    <header class="topbar">
+        <div>
+            <h1>{{ t('register_older_person') }}</h1>
+            <p>{{ t('register_older_person_desc') }}</p>
+        </div>
+        <a href="{{ url_for('menu') }}" class="btn btn-secondary">{{ t('back_menu') }}</a>
+    </header>
+
+    <main class="form-wrapper">
+        <form method="POST" class="form-card">
+            <div class="form-group">
+                <label for="nombre">{{ t('full_name') }}</label>
+                <input type="text" id="nombre" name="nombre" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edad">{{ t('age') }}</label>
+                <input type="number" id="edad" name="edad" min="60" max="120" required>
+            </div>
+
+            <div class="form-group">
+                <label for="genero">{{ t('gender') }}</label>
+                <select id="genero" name="genero" required>
+                    <option value="">{{ t('select_option') }}</option>
+                    <option value="{{ t('female') }}">{{ t('female') }}</option>
+                    <option value="{{ t('male') }}">{{ t('male') }}</option>
+                    <option value="{{ t('other') }}">{{ t('other') }}</option>
+                    <option value="{{ t('prefer_not_say') }}">{{ t('prefer_not_say') }}</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="cuidador">{{ t('caregiver_name') }}</label>
+                <input type="text" id="cuidador" name="cuidador">
+            </div>
+
+            <div class="form-group">
+                <label for="contacto">{{ t('caregiver_contact') }}</label>
+                <input type="text" id="contacto" name="contacto">
+            </div>
+
+            <div class="form-group">
+                <label for="observaciones">{{ t('initial_notes') }}</label>
+                <textarea id="observaciones" name="observaciones" rows="4"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">{{ t('save_record') }}</button>
+        </form>
+    </main>
+
+</body>
+</html> 

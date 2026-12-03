@@ -1,0 +1,217 @@
+{UTF-8}
+Exigencia de Controles P= INTEG (
+	Aumento de Controles - Reduccion por Verif Inteligente,
+		6.58)
+	~	Alertas/Dia
+	~	Cantidad promedio de notificaciones MFA y bloqueos diarios por empleado.
+	|
+
+Fatiga de Seguridad F= INTEG (
+	Generacion de Fatiga - Recuperacion por Descanso,
+		65)
+	~	Puntos
+	~	Nivel acumulado de cansancio mental (escala 0 a 100) medido en la encuesta.
+	|
+
+Practicas Inseguras R= INTEG (
+	Aumento de Practicas Inseguras - Correccion de Habitos,
+		50.25)
+	~	Puntos
+	~	Nivel acumulado (0 a 100) de aprobar alertas sin mirar y anotar claves en \
+		notas visibles.
+	|
+
+Aumento de Controles=
+	MAX(0, Practicas Inseguras R - 50) * Reactividad TI
+	~	Alertas/(Dia*Semana)
+	~	Endurecimiento de reglas por parte de TI cuando suben las practicas \
+		inseguras.
+	|
+
+Reduccion por Verif Inteligente=
+	MAX(0, Exigencia de Controles P - 2) * Verificacion Inteligente
+	~	Alertas/(Dia*Semana)
+	~	Eliminacion de alertas rutinarias al confiar en dispositivos y ubicaciones \
+		habituales.
+	|
+
+Generacion de Fatiga=
+	Exigencia de Controles P * Factor Desgaste * (1 - Fatiga de Seguridad F / 100)
+	~	Puntos/Semana
+	~	Cansancio semanal generado por las interrupciones de seguridad diarias.
+	|
+
+Recuperacion por Descanso=
+	Fatiga de Seguridad F / Tiempo Descanso
+	~	Puntos/Semana
+	~	Alivio semanal del cansancio gracias al descanso laboral.
+	|
+
+Aumento de Practicas Inseguras=
+	Curva Encuesta Practicas Inseguras(Fatiga de Seguridad F) * 0.25
+	~	Puntos/Semana
+	~	Tendencia semanal a aceptar alertas sin mirar y anotar claves segun la \
+		fatiga.
+	|
+
+Correccion de Habitos=
+	Practicas Inseguras R * 0.25 * Nivel Capacitacion
+	~	Puntos/Semana
+	~	Abandono semanal de malas practicas (mejora con capacitacion).
+	|
+
+Curva Encuesta Practicas Inseguras(
+	[(0,0)-(100,100)],(0,5),(44,32.25),(54.75,51.88),(73.75,57.5),(97.5,52.5),(100,52.5)\
+		)
+	~	Puntos
+	~	Datos reales de la encuesta Likert (100 registros) que relacionan fatiga \
+		con practicas inseguras.
+	|
+
+Factor Desgaste=
+	9.41
+	~	Puntos*Dia/(Alerta*Semana)
+	~	Puntos de fatiga que genera cada alerta diaria en equilibrio inicial.
+	|
+
+Tiempo Descanso=
+	3
+	~	Semanas
+	~	Semanas promedio necesarias para recuperar el cansancio acumulado.
+	|
+
+Reactividad TI=
+	0
+	~	Alertas/(Dia*Puntos*Semana)
+	~	0 en Escenario Base; 0.035 cuando TI endurece reglas tras detectar malas \
+		practicas.
+	|
+
+Verificacion Inteligente=
+	0
+	~	1/Semana
+	~	0 sin solucion; 0.25 al activar autenticacion inteligente por contexto \
+		(Escenario 4).
+	|
+
+Nivel Capacitacion=
+	1
+	~	Adimensional
+	~	1 sin capacitacion extra; 1.25 con charlas de concientizacion (Escenario \
+		3).
+	|
+
+FINAL TIME  = 104
+	~	Semana
+	~	Simulacion a 24 meses (104 semanas).
+	|
+
+INITIAL TIME  = 0
+	~	Semana
+	~	Inicio de la simulacion.
+	|
+
+SAVEPER  = 
+        TIME STEP
+	~	Semana
+	~	Guarda resultados cada semana.
+	|
+
+TIME STEP  = 1
+	~	Semana
+	~	Avance semana por semana.
+	|
+
+\\\---/// Sketch information - do not modify anything except names
+V300  Do not put anything below this section - it will be ignored
+*View 1
+$192-192-192,0,Arial|12||0-0-0|0-0-0|0-0-255|-1--1--1|255-255-255|96,96,5,0
+10,1,Exigencia de Controles P,683,90,58,26,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+12,2,48,403,90,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,3,5,1,4,0,0,22,0,0,0,-1--1--1,,1|(547,90)|
+1,4,5,2,100,0,0,22,0,0,0,-1--1--1,,1|(435,90)|
+11,5,0,463,90,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,6,Aumento de Controles,463,125,58,15,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,7,48,963,90,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,8,10,7,4,0,0,22,0,0,0,-1--1--1,,1|(903,90)|
+1,9,10,1,100,0,0,22,0,0,0,-1--1--1,,1|(791,90)|
+11,10,0,848,90,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,11,Reduccion por Verif Inteligente,848,125,68,15,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,12,Fatiga de Seguridad F,683,290,58,26,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+12,13,48,403,290,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,14,16,12,4,0,0,22,0,0,0,-1--1--1,,1|(547,290)|
+1,15,16,13,100,0,0,22,0,0,0,-1--1--1,,1|(435,290)|
+11,16,0,463,290,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,17,Generacion de Fatiga,463,325,55,15,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,18,48,963,290,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,19,21,18,4,0,0,22,0,0,0,-1--1--1,,1|(903,290)|
+1,20,21,12,100,0,0,22,0,0,0,-1--1--1,,1|(791,290)|
+11,21,0,848,290,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,22,Recuperacion por Descanso,848,325,62,15,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,23,Practicas Inseguras R,683,500,58,26,3,3,0,0,0,0,0,0,0,0,0,0,0,0
+12,24,48,403,500,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,25,27,23,4,0,0,22,0,0,0,-1--1--1,,1|(547,500)|
+1,26,27,24,100,0,0,22,0,0,0,-1--1--1,,1|(435,500)|
+11,27,0,463,500,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,28,Aumento de Practicas Inseguras,463,535,68,15,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+12,29,48,963,500,10,8,0,3,0,0,-1,0,0,0,0,0,0,0,0,0
+1,30,32,29,4,0,0,22,0,0,0,-1--1--1,,1|(903,500)|
+1,31,32,23,100,0,0,22,0,0,0,-1--1--1,,1|(791,500)|
+11,32,0,848,500,6,8,34,3,0,0,1,0,0,0,0,0,0,0,0,0
+10,33,Correccion de Habitos,848,535,55,15,40,3,0,0,-1,0,0,0,0,0,0,0,0,0
+10,34,Curva Encuesta Practicas Inseguras,683,400,72,15,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,35,Factor Desgaste,403,215,48,15,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,36,Tiempo Descanso,848,215,52,15,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,37,Reactividad TI,363,50,45,15,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,38,Verificacion Inteligente,848,25,58,15,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+10,39,Nivel Capacitacion,848,425,52,15,8,3,0,0,0,0,0,0,0,0,0,0,0,0
+1,40,1,17,1,0,0,0,0,64,0,-1--1--1,,1|(563,210)|
+1,41,12,17,1,0,0,0,0,64,0,-1--1--1,,1|(573,265)|
+1,42,35,17,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,43,12,22,1,0,0,0,0,64,0,-1--1--1,,1|(768,265)|
+1,44,36,22,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,45,34,28,1,0,0,0,0,64,0,-1--1--1,,1|(573,475)|
+1,46,23,33,1,0,0,0,0,64,0,-1--1--1,,1|(768,535)|
+1,47,39,33,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,48,23,6,1,0,0,0,0,64,0,-1--1--1,,1|(358,295)|
+1,49,37,6,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,50,1,11,1,0,0,0,0,64,0,-1--1--1,,1|(768,65)|
+1,51,38,11,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+1,52,12,28,0,0,0,0,0,64,0,-1--1--1,,1|(0,0)|
+///---\\\
+:L<%^E!@
+1:E4_Inteligente.vdfx
+1:E3_Capacitacion.vdfx
+1:E2_Reactivo.vdfx
+1:E1_Base.vdfx
+4:Time
+5:Practicas Inseguras R
+9:E4_Inteligente
+19:5,0
+24:0
+25:104
+26:104
+23:0
+15:0,0,0,0,0,0
+27:0,
+34:0,
+42:0
+72:0
+73:0
+95:0
+96:0
+97:0
+77:0
+78:0
+102:1
+93:0
+94:0
+92:0
+91:0
+90:0
+87:0
+75:
+43:
+103:8,8,8,3,8
+105:0,0,0,0,0,0,0,0,0,0
+104:Vensim Sans|12||0-0-0|0-0-0|-1--1--1|0-0-255|192-192-192|-1--1--1
